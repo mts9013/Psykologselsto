@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- ============================================================
+     SELVHJELP – underside for Psykolog Selstø
+     ============================================================
+     Denne siden bruker samme stil som resten av nettsiden (stil.css).
+     ✏️ REDIGER-merkene viser hva du kan endre.
+     Vil du legge til et nytt tema? Kopier en hel
+     <details class="tema"> ... </details>-blokk og endre innholdet.
+     Vil du legge til en ny ressurs i et tema? Kopier en <li> ... </li>.
+     ============================================================ -->
+
+<!-- ✏️ REDIGER: Tittel og beskrivelse for denne siden -->
+<title>Selvhjelp – Psykolog Selstø</title>
+<meta name="description" content="Gratis selvhjelpsprogrammer, psykologiske verktøy og pålitelig informasjon om psykiske plager – samlet og kvalitetsvurdert av Psykolog Selstø.">
+<link rel="canonical" href="https://psykologselsto.no/selvhjelp.html">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<!-- ============================================================
+     TOPPMENY (lik på alle sider – endrer du den her, husk å endre
+     den samme menyen i de andre .html-filene også)
+     ============================================================ -->
+<header>
+  <div class="meny">
+    <a href="index.html" class="logo">Psykolog <span>Selstø</span></a>
+    <button class="meny-knapp" aria-label="Åpne meny" onclick="document.querySelector('nav ul').classList.toggle('apen')">☰</button>
+    <nav>
+      <ul>
+        <li><a href="index.html#hjelp">Hva jeg kan hjelpe med</a></li>
+        <li><a href="selvhjelp.html">Selvhjelp</a></li>
+        <li><a href="index.html#om">Om meg</a></li>
+        <li><a href="index.html#priser">Priser</a></li>
+        <li><a href="index.html#booking" class="knapp knapp--lys">Bestill time</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<!-- ============================================================
+     SIDETOPP med snarveier til de fire kategoriene
+     ============================================================ -->
+<div class="side-topp">
+  <div class="ramme">
+    <span class="merke">Ressurser</span>
+    <!-- ✏️ REDIGER: Overskrift og introduksjon -->
+    <h1>Selvhjelp</h1>
+    <p>
+      Mye god psykologisk kunnskap er fritt tilgjengelig – i programmer, apper, videoer og
+      tekster. På denne siden har jeg samlet gratis ressurser jeg mener holder god faglig
+      kvalitet. Bruk dem gjerne på egen hånd, som forberedelse til terapi, eller som
+      supplement underveis. Står du fast, hjelper jeg deg gjerne videre.
+    </p>
+    <div class="kategori-hopp">
+      <a href="#programmer">Selvhjelpsprogrammer</a>
+      <a href="#verktoy">Psykologiske verktøy</a>
+      <a href="#informasjon">Om psykiske lidelser</a>
+      <a href="#psykolog">Om å gå til psykolog</a>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     KATEGORI 1: SELVHJELPSPROGRAMMER
+     ============================================================ -->
+<section id="programmer">
+  <div class="ramme kategori">
+    <span class="merke">Kategori</span>
+    <h2>Selvhjelpsprogrammer</h2>
+    <p class="kategori-ingress">
+      Programmene under retter seg mot ulike typer plager. Noen er trinnvise kurs du følger
+      fra start til slutt, andre er kortere veiledninger du selv tilpasser din situasjon.
+      Felles for alle er at de bygger på anerkjente metoder – og at de er gratis.
+    </p>
+
+    <details class="tema">
+      <summary>Bekymring</summary>
+      <div class="tema-innhold">
+        <p>For deg som kverner rundt mulige farer og problemer, uten at det gir annet enn uro.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2020/02/bekymring-slik-slutter-du-med-det/" target="_blank" rel="noopener">Bekymring – slik slutter du med det</a></strong><span>Veiledning i å legge fra seg bekymringstankene, med utgangspunkt i metakognitiv terapi.</span></li>
+          <li><strong><a href="https://apps.apple.com/no/app/grubl/id6448179040" target="_blank" rel="noopener">Grubl (iOS)</a> / <a href="https://play.google.com/store/apps/details?id=no.youwell.grubl" target="_blank" rel="noopener">(Android)</a></strong><span>App som på en lettfattelig måte hjelper deg å forebygge og bremse bekymring tidlig.</span></li>
+          <li><strong><a href="https://tankevirus.no/app/" target="_blank" rel="noopener">Tankevirus</a></strong><span>Videobasert app bygget på prinsipper fra kognitiv og metakognitiv terapi.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Depresjon</summary>
+      <div class="tema-innhold">
+        <p>For deg som har kjent deg tung, gledesløs og tappet for energi over tid.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://nhi.no/psykisk-helse/kognitiv-terapi/depresjon/" target="_blank" rel="noopener">Kognitiv terapi – Depresjon</a></strong><span>Videobasert selvhjelpskurs mot depresjon, fritt tilgjengelig hos Norsk Helseinformatikk.</span></li>
+          <li><strong><a href="https://bypsykologene.no/2022/09/depresjon-selvhjelp/" target="_blank" rel="noopener">Depresjon – selvhjelp</a></strong><span>Kort og konkret veiledning i å bryte de onde sirklene som holder depresjonen ved like.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>ADHD og konsentrasjonsvansker</summary>
+      <div class="tema-innhold">
+        <p>For deg som strever med oppmerksomhet og konsentrasjon – med eller uten en ADHD/ADD-diagnose.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://www.helse-bergen.no/attentiv/" target="_blank" rel="noopener">Mestringsprogrammet Attentiv</a></strong><span>Nettbasert program fra Helse Bergen som forklarer hvordan oppmerksomheten fungerer og gir praktiske verktøy for hverdagen.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Flyskrekk</summary>
+      <div class="tema-innhold">
+        <p>For deg som gruer deg til flyturer eller kjenner sterkt ubehag om bord.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://nhi.no/psykisk-helse/kognitiv-terapi/flyskrekk/" target="_blank" rel="noopener">Kognitiv terapi – Flyskrekk</a></strong><span>Videobasert selvhjelpskurs mot flyskrekk, fritt tilgjengelig hos Norsk Helseinformatikk.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Fobier</summary>
+      <div class="tema-innhold">
+        <p>For deg med sterk frykt for noe bestemt – for eksempel edderkopper, sprøyter eller høyder.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://nhi.no/psykisk-helse/kognitiv-terapi/fobier/" target="_blank" rel="noopener">Kognitiv terapi – Fobier</a></strong><span>Videobasert selvhjelpskurs mot fobier, fritt tilgjengelig hos Norsk Helseinformatikk.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Grubling</summary>
+      <div class="tema-innhold">
+        <p>For deg som går runde etter runde med de samme spørsmålene, og bare sitter igjen med tristhet og selvkritikk.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2020/02/grubling-slik-slutter-du-med-det/" target="_blank" rel="noopener">Grubling – slik slutter du med det</a></strong><span>Veiledning i å legge fra seg grublingen, med utgangspunkt i metakognitiv terapi.</span></li>
+          <li><strong><a href="https://apps.apple.com/no/app/grubl/id6448179040" target="_blank" rel="noopener">Grubl (iOS)</a> / <a href="https://play.google.com/store/apps/details?id=no.youwell.grubl" target="_blank" rel="noopener">(Android)</a></strong><span>App for å forebygge og bremse grubling på et tidlig stadium.</span></li>
+          <li><strong><a href="https://tankevirus.no/app/" target="_blank" rel="noopener">Tankevirus</a></strong><span>Videobasert app bygget på prinsipper fra kognitiv og metakognitiv terapi.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Helseangst</summary>
+      <div class="tema-innhold">
+        <p>For deg som ofte frykter alvorlig sykdom, sjekker kroppen for symptomer og googler eller oppsøker lege mye.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://nhi.no/psykisk-helse/kognitiv-terapi/helseangst/" target="_blank" rel="noopener">Kognitiv terapi – Helseangst</a></strong><span>Videobasert selvhjelpskurs mot helseangst, fritt tilgjengelig hos Norsk Helseinformatikk.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Krisereaksjoner</summary>
+      <div class="tema-innhold">
+        <p>For deg som strever med reaksjoner etter en dramatisk hendelse eller etter å ha mistet noen som stod deg nær.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://krisepsykologi.no/informasjon/informasjon-og-rad/selvhjelpsmetoder/" target="_blank" rel="noopener">Selvhjelpsmetoder ved kriser</a></strong><span>Råd og teknikker fra Klinikk for krisepsykologi for å håndtere vonde ettervirkninger.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Overtenking</summary>
+      <div class="tema-innhold">
+        <p>For deg som tenker for mye på fortid, nåtid og fremtid – og blir sliten, trist og fraværende av det.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2020/02/overtenking-slik-slutter-du-med-det/" target="_blank" rel="noopener">Overtenking – slik slutter du med det</a></strong><span>Veiledning i å legge fra seg overtenkingen, med utgangspunkt i metakognitiv terapi.</span></li>
+          <li><strong><a href="https://tankevirus.no/app/" target="_blank" rel="noopener">Tankevirus</a></strong><span>Videobasert app bygget på prinsipper fra kognitiv og metakognitiv terapi.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Panikkangst</summary>
+      <div class="tema-innhold">
+        <p>For deg som får plutselige angstanfall med hjertebank, svimmelhet eller kvelningsfornemmelse, og frykter hva anfallene kan føre til.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://nhi.no/psykisk-helse/kognitiv-terapi/panikkangst/" target="_blank" rel="noopener">Kognitiv terapi – Panikkangst</a></strong><span>Videobasert selvhjelpskurs mot panikkangst, fritt tilgjengelig hos Norsk Helseinformatikk.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Parproblemer</summary>
+      <div class="tema-innhold">
+        <p>For deg og partneren din når samlivet er blitt vanskelig.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2018/09/sliter-du-og-partneren-din/" target="_blank" rel="noopener">Sliter du og partneren din?</a></strong><span>Anbefalt lesning for par som vil jobbe med forholdet på egen hånd.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Presentasjonsangst</summary>
+      <div class="tema-innhold">
+        <p>For deg som gruer deg til å snakke eller presentere foran andre, og frykter å virke nervøs eller ikke strekke til.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://nhi.no/psykisk-helse/kognitiv-terapi/presentasjonsangst/" target="_blank" rel="noopener">Kognitiv terapi – Presentasjonsangst</a></strong><span>Videobasert selvhjelpskurs mot presentasjonsangst, fritt tilgjengelig hos Norsk Helseinformatikk.</span></li>
+          <li><strong><a href="https://hdir-ungspotlight.youwell.no/" target="_blank" rel="noopener">Ungspotlight</a></strong><span>Digitalt program for ungdom som gruer seg til å presentere foran klassen.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Problemer med å si nei</summary>
+      <div class="tema-innhold">
+        <p>For deg som strekker deg for langt fordi du er redd for at andre skal bli skuffet eller sinte.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2021/04/laere-a-si-nei/" target="_blank" rel="noopener">Hvordan lære å si nei</a></strong><span>Veiledning i å endre holdningene som gjør det vanskelig å sette grenser.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Psykiske plager generelt</summary>
+      <div class="tema-innhold">
+        <p>Bredere programmer som dekker flere av de vanligste psykiske plagene.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://psyken.no/prg/p" target="_blank" rel="noopener">Psyken</a></strong><span>Nettbasert mestringsprogram som dekker de fleste vanlige psykiske plager.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Rødming</summary>
+      <div class="tema-innhold">
+        <p>For deg som plages av rødming og frykten for å rødme foran andre.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://nhi.no/selvhjelp-og-kurs/kognitiv-terapi/rodming-selvhjelpskurs" target="_blank" rel="noopener">Kognitiv terapi – Rødming</a></strong><span>Videobasert selvhjelpskurs mot rødming, fritt tilgjengelig hos Norsk Helseinformatikk.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Sosial angst</summary>
+      <div class="tema-innhold">
+        <p>For deg som gruer deg til sosiale situasjoner, blir anspent blant folk du ikke er trygg på, eller grubler over hva du sa og gjorde i etterkant.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://nhi.no/psykisk-helse/kognitiv-terapi/sosial-angst/" target="_blank" rel="noopener">Kognitiv terapi – Sosial angst</a></strong><span>Videobasert selvhjelpskurs mot sosial angst, fritt tilgjengelig hos Norsk Helseinformatikk.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Spillavhengighet</summary>
+      <div class="tema-innhold">
+        <p>For deg som bruker mer tid og penger på spill enn du ønsker, og der spillingen går ut over andre viktige ting i livet.</p>
+        <ul class="ressurs">
+          <li><strong>SpillFRI – <a href="https://apps.apple.com/no/app/spillfri/id6471479356?l=nb&platform=ipad" target="_blank" rel="noopener">iOS</a> / <a href="https://play.google.com/store/apps/details?id=no.youwell.patient.SpillFRI&hl=no" target="_blank" rel="noopener">Android</a></strong><span>App som støtter forebygging og mestring av pengespillavhengighet.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Søvnvansker</summary>
+      <div class="tema-innhold">
+        <p>For deg som strever med å sovne, våkner mye om natten eller ikke får hvilen du trenger.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2022/12/selvhjelp-sovnproblemer/" target="_blank" rel="noopener">Selvhjelp for søvnproblemer</a></strong><span>Oversikt over søvnprogrammer i ulike formater: video, apper og bøker.</span></li>
+          <li><strong><a href="https://nhi.no/psykisk-helse/kognitiv-terapi/kortvarige-sovnvansker/" target="_blank" rel="noopener">Kognitiv terapi – Kortvarige søvnvansker</a></strong><span>Videobasert selvhjelpskurs, fritt tilgjengelig hos Norsk Helseinformatikk.</span></li>
+          <li><strong><a href="https://nhi.no/psykisk-helse/kognitiv-terapi/langvarige-sovnvansker/" target="_blank" rel="noopener">Kognitiv terapi – Langvarige søvnvansker</a></strong><span>Videobasert selvhjelpskurs, fritt tilgjengelig hos Norsk Helseinformatikk.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Stress</summary>
+      <div class="tema-innhold">
+        <p>For deg som går med høy puls og uro, sliter med å slappe av og frykter å ikke rekke over alt.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2018/09/slik-takler-du-stress" target="_blank" rel="noopener">Slik takler du stress</a></strong><span>Fire konkrete grep du kan ta i en stresset hverdag.</span></li>
+          <li><strong><a href="https://bypsykologene.no/2016/11/gjor-plagsomt-stress-til-sunt-stress" target="_blank" rel="noopener">Gjør plagsomt stress til sunt stress</a></strong><span>Tre grep for å endre forholdet ditt til stress.</span></li>
+          <li><strong><a href="https://hdir-stressmestring.youwell.no/" target="_blank" rel="noopener">Stressmestring</a></strong><span>Digitalt selvhjelpsprogram for deg som plages av stress og uro i hverdagen.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Tvangstanker</summary>
+      <div class="tema-innhold">
+        <p>For deg som plages av påtrengende, ubehagelige tanker du overhodet ikke ønsker å ha.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2022/02/tvangstanker-slik-slutter-du-med-det/" target="_blank" rel="noopener">Tvangstanker – slik slutter du med det</a></strong><span>Veiledning i å legge fra seg tvangstankene, med utgangspunkt i metakognitiv terapi.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>For ungdom</summary>
+      <div class="tema-innhold">
+        <p>Samlinger med selvhjelp for deg som er ung og har det vanskelig.</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://ung.no/selvhjelp" target="_blank" rel="noopener">Ung.no – selvhjelp</a></strong><span>Apper, videoer og kurs fra det offentliges egen informasjonskanal for ungdom.</span></li>
+          <li><strong><a href="https://selvhjelperen.no/" target="_blank" rel="noopener">Selvhjelperen</a></strong><span>Nettside med kurs og mestringsverktøy for bedre psykisk helse.</span></li>
+          <li><strong>Hjelpehånda – <a href="https://apps.apple.com/ar/app/hjelpeh%C3%A5nden/id1584828621" target="_blank" rel="noopener">iOS</a> / <a href="https://play.google.com/store/apps/details?id=com.attensi.hjelpehandanologinhjelpehanda&hl=no&gl=US" target="_blank" rel="noopener">Android</a></strong><span>App som hjelper deg å sortere tankene i følelsesmessig krevende situasjoner.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <p style="margin-top:2rem; font-size:.95rem">
+      Flere ressurser: Norsk forening for kognitiv terapi har samlet
+      <a href="https://www.kognitiv.no/" target="_blank" rel="noopener">informasjon, verktøy og selvhjelp</a> på sine sider.
+    </p>
+  </div>
+</section>
+
+<!-- ============================================================
+     KATEGORI 2: PSYKOLOGISKE VERKTØY
+     ============================================================ -->
+<section id="verktoy" style="background:var(--salvie-lys)">
+  <div class="ramme kategori">
+    <span class="merke">Kategori</span>
+    <h2>Psykologiske verktøy</h2>
+    <p class="kategori-ingress">
+      Her finner du enkeltteknikker for å skape endring. De er ikke hele behandlingsopplegg,
+      men treffsikre verktøy for avgrensede problemer – og mange av dem kan tilpasses
+      mange ulike situasjoner.
+    </p>
+
+    <details class="tema">
+      <summary>Atferdsaktivering</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2022/09/komme-i-gang-med-aktivitet-slik-gjor-du-det/" target="_blank" rel="noopener">Komme i gang med aktivitet</a></strong><span>Om hvorfor vi havner i passivitet og utsettelse – og hva som faktisk får oss i gang igjen.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Atferdseksperiment</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2020/03/dorstokkmila-kan-overvinnes-med-et-atferdseksperiment/" target="_blank" rel="noopener">Overvinn dørstokkmila med et atferdseksperiment</a></strong><span>Lær å teste ut om de negative tankene dine stemmer – vist gjennom et eksempel de fleste kjenner seg igjen i. Prinsippene kan overføres til mange andre problemer.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Eksponeringsterapi</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2020/02/eksponeringsterapi-er-mer-enn-eksponering/" target="_blank" rel="noopener">Eksponeringsterapi er mer enn eksponering</a></strong><span>Eksponering er svært effektivt mot angst – men det må gjøres riktig. Her forklares hva som skal til for at det virker.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Endre vaner</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2018/12/hvordan-endrer-man-vaner/" target="_blank" rel="noopener">Hvordan endrer man vaner?</a></strong><span>En fremgangsmåte for å endre uvaner som går ut over helse eller relasjoner – og unngå fellene som sender deg tilbake til start.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Gode gjerninger</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2018/11/den-beste-glede-man-kan-ha/" target="_blank" rel="noopener">Den beste glede man kan ha</a></strong><span>Om hvordan det å gjøre noe godt for andre – satt i system – også kan gjøre deg selv lykkeligere.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Ettervirkninger av mobbing</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2018/11/nar-mobbingen-fremdeles-preger-deg/" target="_blank" rel="noopener">Når mobbingen fremdeles preger deg</a></strong><span>Råd til deg som fortsatt bærer med deg mobbernes ord og bruker dem mot deg selv.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Problemløsning for ungdom</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://tjenester.helsenorge.no/verktoy" target="_blank" rel="noopener">Hjelpehånda</a></strong><span>Mobilspill for ungdom som lærer bort en problemløsningsmetode – nyttig ved presentasjoner, kritikk, vonde minner og konflikter.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Kognitiv terapi</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2022/09/utfordre-negative-tanker/" target="_blank" rel="noopener">Utfordre negative tanker</a></strong><span>Trinnvis guide i å avsløre og utfordre tankene som skaper vonde følelser og uheldig atferd.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Redusere bekymring</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2022/09/strukturert-problemlosning/" target="_blank" rel="noopener">Strukturert problemløsning</a></strong><span>Lær å skille ekte problemer fra unødvendige bekymringer – og å ta tak i riktig problem til riktig tid.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Redusere grubling</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2016/11/vil-du-prove-a-legge-bort-grublingen-i-ett-minutt/" target="_blank" rel="noopener">Legg bort grublingen i ett minutt</a></strong><span>En liten test: Hva skjer om du setter grublingen på pause en kort stund?</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Redusere selvfokus</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2016/09/sosial-angst/" target="_blank" rel="noopener">Sosial angst og selvfokus</a></strong><span>Selvfokuset er ofte selve kjernen i sosial angst. Tekst og video som viser hva som skjer når du retter oppmerksomheten utover i stedet.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Stressmestring</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2016/11/gjor-plagsomt-stress-til-sunt-stress/" target="_blank" rel="noopener">Gjør plagsomt stress til sunt stress</a></strong><span>Forslag til hvordan du kan tenke mer realistisk om oppgavene dine og være rimeligere med deg selv.</span></li>
+          <li><strong><a href="https://bypsykologene.no/2018/09/slik-takler-du-stress/" target="_blank" rel="noopener">Slik takler du stress</a></strong><span>Fire enkle grep mot stress.</span></li>
+          <li><strong><a href="https://bypsykologene.no/2022/09/progressiv-muskelavslapning/" target="_blank" rel="noopener">Progressiv muskelavslapning</a></strong><span>Enkel teknikk som gir umiddelbar avspenning – og som over tid lærer kroppen å slappe bedre av. Med veiledende lydfil.</span></li>
+          <li><strong><a href="https://bypsykologene.no/2022/09/mindfulness-noen-prinsipper-og-en-ovelse/" target="_blank" rel="noopener">Mindfulness – prinsipper og en øvelse</a></strong><span>Kort introduksjon til mindfulness, med en enkel øvelse du kan prøve selv.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Takknemlighetsdagbok</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2018/11/takknemlighet-gjor-oss-lykkeligere/" target="_blank" rel="noopener">Takknemlighet gjør oss lykkeligere</a></strong><span>En systematisk måte å legge merke til det gode i livet på – nyttig enten du er nedstemt eller har det greit.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Takle motgang</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://www.klikk.no/kvinneguiden/helse/slik-takler-du-motgang-2568803" target="_blank" rel="noopener">Slik takler du motgang</a></strong><span>Artikkel med psykologfaglige råd om å stå i motgang.</span></li>
+        </ul>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ============================================================
+     KATEGORI 3: INFORMASJON OM PSYKISKE LIDELSER
+     ============================================================ -->
+<section id="informasjon">
+  <div class="ramme kategori">
+    <span class="merke">Kategori</span>
+    <h2>Om psykiske lidelser og behandling</h2>
+    <p class="kategori-ingress">
+      Tekster og videoer som gir bedre forståelse av psykiske plager og hvordan de behandles.
+      Kunnskap kan i seg selv være til hjelp – og mange opplever det godt å se at de ikke er
+      alene om det de kjenner på.
+    </p>
+
+    <details class="tema">
+      <summary>Agorafobi</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2018/11/agorafobi/" target="_blank" rel="noopener">Agorafobi kan behandles</a></strong><span>Kort tekst og video om frykten for å få angst på steder der det kjennes umulig å få angst.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Angst</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2016/12/hva-er-den-beste-maten-a-ha-det-vondt-pa/" target="_blank" rel="noopener">Hva er den beste måten å ha det vondt på?</a></strong><span>Om hva som er lurt å fokusere på når angsten ikke slipper taket så raskt som du skulle ønske.</span></li>
+          <li><strong><a href="https://bypsykologene.no/2022/09/frykt-er-bare-vondt/" target="_blank" rel="noopener">Frykt er bare vondt</a></strong><span>Om hvorfor mennesket er utstyrt med evnen til å bli redd – og hvorfor frykten i seg selv ikke er farlig.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Bekymring</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2018/09/dont-worry-er-lett-for-deg-a-si/" target="_blank" rel="noopener">Don't worry er lett for deg å si</a></strong><span>En musikalsk og gjenkjennelig vri på hvordan bekymring oppleves innenfra.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Depresjon</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2018/11/depresjon-skal-vaere-goy/" target="_blank" rel="noopener">Depresjon skal være gøy?!</a></strong><span>Til deg som er sykmeldt med depresjon og frykter hva andre tenker hvis de ser deg hygge deg.</span></li>
+          <li><strong><a href="https://bypsykologene.no/2016/11/skjerp-deg-terapien/" target="_blank" rel="noopener">Skjerp deg-terapien</a></strong><span>Om hvorfor det ikke nytter å skjerpe seg ut av en depresjon – og hva som faktisk hjelper.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Diagnoser</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2014/06/diagnosen-er-ikke-hele-mennesket/" target="_blank" rel="noopener">Diagnosen er ikke hele mennesket</a></strong><span>Om hva diagnoser er nyttige til – og om stigmaet som kan følge med dem.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Ensomhet</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2018/12/glade-jul-ensomme-jul/" target="_blank" rel="noopener">Glade jul – ensomme jul</a></strong><span>En tekst til trøst for deg som kjenner på ensomhet i høytiden.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Grubling</summary>
+      <div class="tema-innhold">
+        <p>Tekster og videoer om hvorfor grubling sjelden lønner seg:</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2019/09/prov-a-bli-mer-grunn/" target="_blank" rel="noopener">Prøv å bli mer grunn!</a></strong></li>
+          <li><strong><a href="https://bypsykologene.no/2019/01/ikke-tenk-pa-en-isbjorn/" target="_blank" rel="noopener">IKKE tenk på en isbjørn!</a></strong></li>
+          <li><strong><a href="https://bypsykologene.no/2018/11/hvordan-slutte-a-gruble/" target="_blank" rel="noopener">Hvor mye er det lurt å gruble?</a></strong></li>
+          <li><strong><a href="https://bypsykologene.no/2018/11/grubling-har-du-rad-til-det/" target="_blank" rel="noopener">Har du råd til det?</a></strong></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Kognitiv terapi</summary>
+      <div class="tema-innhold">
+        <p>Om metoden som utfordrer negative tanker – med bedre følelser og mer hensiktsmessig atferd som mål:</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/kognitiv-terapi/" target="_blank" rel="noopener">Kognitiv terapi</a></strong></li>
+          <li><strong><a href="https://bypsykologene.no/2019/10/tankekirurgi/" target="_blank" rel="noopener">Tankekirurgi</a></strong></li>
+          <li><strong><a href="https://bypsykologene.no/2019/02/kognitiv-terapi/" target="_blank" rel="noopener">Graver ikke i barndommen</a></strong></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Lav selvfølelse</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2019/06/menneskeverd/" target="_blank" rel="noopener">Verdien vi gir hverandre</a></strong><span>En tekst til deg som kjenner deg verdiløs.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Menn og psykisk helse</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2019/08/hvor-mandig-er-det-a-ga-til-psykolog/" target="_blank" rel="noopener">Hvor mandig er det å gå til psykolog?</a></strong><span>Om tabuet rundt menn og psykiske plager.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Mobbing</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2016/03/om-mobbing/" target="_blank" rel="noopener">Om mobbing</a></strong><span>Om mobbing og hvordan ettervirkningene kan prege oss.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Selvmordstanker og depresjon</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2017/05/hold-ut/" target="_blank" rel="noopener">Hold ut</a></strong><span>En tekst til deg som kjenner deg tung, håpløs og sliten av å leve. Er du i akutt krise: ring 113, eller Mental Helses hjelpetelefon 116 123.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Sosial angst</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2019/04/sosialangst-pa-treningssenter/" target="_blank" rel="noopener">Hvem glor på deg på treningssenteret?</a></strong><span>Om sosial angst på treningssenteret.</span></li>
+          <li><strong><a href="https://bypsykologene.no/2019/01/introversjon-eller-sosial-angst/" target="_blank" rel="noopener">Introversjon eller sosial angst?</a></strong><span>Om forskjellen på å være introvert og å ha sosial angst.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Søvnvansker</summary>
+      <div class="tema-innhold">
+        <p>Tekster og videoer om søvn og søvnbehandling:</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2022/11/kognitiv-atferdsterapi-for-sovnloshet-cbt-i/" target="_blank" rel="noopener">Kognitiv atferdsterapi for søvnløshet (CBT-I)</a></strong></li>
+          <li><strong><a href="https://bypsykologene.no/2022/11/en-tekst-om-sovn-sovnloshet-og-sovnbehandling/" target="_blank" rel="noopener">Om søvn, søvnløshet og søvnbehandling</a></strong></li>
+          <li><strong><a href="https://bypsykologene.no/2023/02/videoer-for-sovnbehandling/" target="_blank" rel="noopener">Videoer for søvnbehandling</a></strong></li>
+          <li><strong><a href="https://bypsykologene.no/2018/10/slik-far-man-sove/" target="_blank" rel="noopener">Slik får man sove</a></strong></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Tvangstanker</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2017/10/syke-tanker/" target="_blank" rel="noopener">Syke tanker</a></strong><span>Om å ha grufulle, påtrengende tanker – og hvorfor du ikke er så «syk» som tankene får deg til å tro.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>For ungdom</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://ung.no/psykisk/psykiske-vansker" target="_blank" rel="noopener">Ung.no – psykiske vansker</a></strong><span>Informasjon om ulike psykiske plager, fra det offentliges informasjonskanal for ungdom.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Vårdepresjon</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2019/02/vardepresjon/" target="_blank" rel="noopener">Vårdepresjon</a></strong><span>Tips til deg som synes det er ekstra tungt når alle andre lyser opp med våren.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <p style="margin-top:2rem; font-size:.95rem">
+      Flere ressurser: Norsk psykologforening har laget en rekke
+      <a href="https://www.psykologforeningen.no/publikum/videoer-om-psykisk-helse/videoer-om-psykiske-lidelser" target="_blank" rel="noopener">videoer om psykiske lidelser</a>.
+      Hos <a href="https://www.thehumanaspect.com/" target="_blank" rel="noopener">The Human Aspect</a> finner du videointervjuer
+      der mennesker forteller hva som hjalp dem gjennom sine vansker.
+    </p>
+  </div>
+</section>
+
+<!-- ============================================================
+     KATEGORI 4: OM Å GÅ TIL PSYKOLOG
+     ============================================================ -->
+<section id="psykolog" style="background:var(--salvie-lys)">
+  <div class="ramme kategori">
+    <span class="merke">Kategori</span>
+    <h2>Om å gå til psykolog</h2>
+    <p class="kategori-ingress">
+      For mange er psykologtimen noe ukjent og kanskje litt skummelt. Hva skjer egentlig
+      der inne? Ressursene under kan avmystifisere – og du er alltid velkommen til å
+      <a href="index.html#booking">spørre meg direkte</a>.
+    </p>
+
+    <details class="tema">
+      <summary>Hva kan psykologen hjelpe med?</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://www.psykologforeningen.no/publikum/videoer-om-psykisk-helse/hva-kan-psykologen-hjelpe-deg-med" target="_blank" rel="noopener">Psykologforeningen – Hva kan psykologen hjelpe deg med?</a></strong><span>Video om hva en psykolog er og hva slags hjelp du kan få.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Hvordan er det inne hos psykologen?</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2018/08/hvordan-er-det-inne-hos-psykologen/" target="_blank" rel="noopener">Hvordan er det inne hos psykologen?</a></strong><span>Video som lar deg «prøvesitte sofaen» og kjenne på stemningen på et psykologkontor.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Kan psykologen lese tankene mine?</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2019/04/psykolog-leser-tanker/" target="_blank" rel="noopener">Psykolog leser tanker</a></strong><span>Video om at psykologer ikke kan lese tanker – vi blir kjent med ditt indre liv på en ganske umystisk måte.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Hva om psykologen er rar?</summary>
+      <div class="tema-innhold">
+        <p>Om uheldige møter med psykologer – og hva du som klient kan gjøre:</p>
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2019/09/psykologer-som-bare-snakker-om-seg-selv/" target="_blank" rel="noopener">Psykologer som bare snakker om seg selv</a></strong></li>
+          <li><strong><a href="https://bypsykologene.no/2019/09/psykolog-med-sjokkerende-metode/" target="_blank" rel="noopener">Psykolog med sjokkerende metode</a></strong></li>
+          <li><strong><a href="https://bypsykologene.no/2019/04/styr-unna-denne-psykologen/" target="_blank" rel="noopener">Styr unna denne psykologen</a></strong></li>
+          <li><strong><a href="https://bypsykologene.no/2019/09/tause-psykologer/" target="_blank" rel="noopener">Tause psykologer</a></strong></li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="tema">
+      <summary>Hvor skummelt er det egentlig?</summary>
+      <div class="tema-innhold">
+        <ul class="ressurs">
+          <li><strong><a href="https://bypsykologene.no/2018/10/det-er-ikke-sa-skummelt-a-ga-til-psykolog/" target="_blank" rel="noopener">Det er ikke så skummelt å gå til psykolog</a></strong><span>En liten animasjon med et enkelt budskap: terskelen er lavere enn du tror.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <!-- Avslutning med oppfordring til å bestille time -->
+    <div style="margin-top:3rem">
+      <p style="margin-bottom:1.5rem">Klar for å ta neste steg – eller usikker på om selvhjelp er nok? Ta gjerne kontakt, så finner vi ut av det sammen.</p>
+      <a href="index.html#booking" class="knapp">Bestill time</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     BUNNFELT (likt som på forsiden)
+     ============================================================ -->
+<footer>
+  <div class="ramme">
+    <div class="footer-rad">
+      <div>
+        <a href="index.html" class="logo">Psykolog <span>Selstø</span></a>
+        <p style="margin-top:1rem; font-size:.95rem">
+          Samtaleterapi ved angst, depresjon, OCD, fobier, autisme, stress og livsutfordringer.
+          På kontor og video.
+        </p>
+      </div>
+      <div>
+        <h4>Snarveier</h4>
+        <ul>
+          <li><a href="index.html#hjelp">Hva jeg kan hjelpe med</a></li>
+          <li><a href="selvhjelp.html">Selvhjelp</a></li>
+          <li><a href="index.html#om">Om meg</a></li>
+          <li><a href="index.html#priser">Priser</a></li>
+          <li><a href="index.html#booking">Bestill time</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Kontakt</h4>
+        <!-- ✏️ REDIGER: Kontaktinfo (samme som på forsiden) -->
+        <ul>
+          <li><a href="mailto:post@psykologselsto.no">post@psykologselsto.no</a></li>
+          <li><a href="tel:+4700000000">+47 000 00 000</a></li>
+          <li>Mandag–fredag: 08–16</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bunn">
+      © 2026 Psykolog Selstø · Alle rettigheter reservert
+    </div>
+  </div>
+</footer>
+
+<script>
+/* Lukk mobilmenyen når man trykker på en lenke */
+document.querySelectorAll('nav a').forEach(function(a){
+  a.addEventListener('click', function(){
+    document.querySelector('nav ul').classList.remove('apen');
+  });
+});
+</script>
+
+</body>
+</html>

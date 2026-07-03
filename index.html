@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- ============================================================
+     PSYKOLOG SELSTØ – nettside
+     ============================================================
+     SLIK REDIGERER DU SIDEN:
+     1. Åpne denne filen i et tekstprogram (f.eks. VS Code eller Notepad).
+     2. Alt du kan endre er merket med kommentarer som denne:  ✏️ REDIGER
+     3. Tekst endrer du direkte. Bilder bytter du ved å legge bildefiler
+        i en mappe som heter "bilder" ved siden av denne filen, og følge
+        instruksjonene der det står 🖼️ BILDE.
+     4. Farger og skrifttyper styres øverst i <style>-delen under
+        "FARGER OG UTSEENDE".
+     ============================================================ -->
+
+<!-- ✏️ REDIGER: Tittel og beskrivelse (vises i Google og i nettleser-fanen) -->
+<title>Psykolog Selstø – hjelp ved angst, depresjon, OCD, autisme og stress</title>
+<meta name="description" content="Psykolog Selstø tilbyr samtaleterapi ved angst, depresjon, OCD, fobier, autisme, stress og livsutfordringer. Bestill time enkelt – ingen henvisning nødvendig.">
+<link rel="canonical" href="https://psykologselsto.no/">
+
+<!-- ============================================================
+     STRUKTURERT DATA (Schema.org) – ✏️ REDIGER feltene under
+     Dette hjelper Google å forstå at dette er en psykologpraksis,
+     og kan gi bedre visning i søkeresultater (f.eks. med adresse,
+     åpningstider og telefonnummer synlig direkte i Google).
+     Fyll inn riktig adresse, telefon og evt. koordinater.
+     ============================================================ -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Psychologist",
+  "name": "Psykolog Selstø",
+  "url": "https://psykologselsto.no/",
+  "telephone": "+47 00 00 00 00",
+  "email": "post@psykologselsto.no",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Gateadresse 1",
+    "addressLocality": "By",
+    "postalCode": "0000",
+    "addressCountry": "NO"
+  },
+  "areaServed": "NO",
+  "priceRange": "1500-2100 NOK",
+  "medicalSpecialty": "Psychiatric",
+  "availableService": [
+    "Angst", "Depresjon", "OCD", "Fobier", "Autisme", "Stressmestring", "Livsmestring"
+  ]
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+<!-- Alt av farger og utseende ligger i den delte filen stil.css.
+     Den gjelder for ALLE sidene, så du bare trenger å endre ett sted. -->
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<!-- ============================================================
+     TOPPMENY
+     ============================================================ -->
+<header>
+  <div class="meny">
+    <!-- ✏️ REDIGER: Navn/logo. Vil du bruke en logofil i stedet?
+         Bytt ut linjen under med:
+         <a href="#" class="logo"><img src="bilder/logo.png" alt="Psykolog Selstø" style="height:44px"></a> -->
+    <a href="#" class="logo">Psykolog <span>Selstø</span></a>
+
+    <button class="meny-knapp" aria-label="Åpne meny" onclick="document.querySelector('nav ul').classList.toggle('apen')">☰</button>
+    <nav>
+      <ul>
+        <li><a href="#hjelp">Hva jeg kan hjelpe med</a></li>
+        <li><a href="selvhjelp.html">Selvhjelp</a></li>
+        <li><a href="#om">Om meg</a></li>
+        <li><a href="#priser">Priser</a></li>
+        <li><a href="#faq">Spørsmål</a></li>
+        <li><a href="#booking" class="knapp knapp--lys">Bestill time</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<!-- ============================================================
+     HERO – det første besøkende ser
+     ============================================================ -->
+<section class="hero">
+  <div class="ramme">
+    <div>
+      <span class="merke">Psykologtjenester</span>
+      <!-- ✏️ REDIGER: Hovedoverskrift og ingress -->
+      <h1>Et rolig sted å begynne når noe er vanskelig</h1>
+      <p class="ingress">
+        Jeg tilbyr samtaleterapi for deg som strever med angst, depresjon, OCD, fobier eller stress –
+        og for deg som ønsker å forstå deg selv bedre og mestre hverdagen. Ingen henvisning nødvendig.
+      </p>
+      <div class="hero-knapper">
+        <a href="#booking" class="knapp">Bestill time</a>
+        <a href="#hjelp" class="knapp knapp--omriss">Hva jeg kan hjelpe med</a>
+      </div>
+    </div>
+
+    <!-- 🖼️ BILDE: Hovedbilde. Legg et bilde i mappen "bilder" (f.eks. portrett
+         eller et rolig naturbilde) og bytt ut hele <svg>-blokken under med:
+         <img src="bilder/hovedbilde.jpg" alt="Psykolog Selstø">                -->
+    <figure class="bue" style="aspect-ratio:4/5">
+      <svg viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plassholder for bilde">
+        <rect width="400" height="500" fill="#A9BCA4"/>
+        <circle cx="200" cy="150" r="70" fill="#F6F2E7" opacity=".7"/>
+        <path d="M0 500 Q200 320 400 500 Z" fill="#2F4A3A" opacity=".55"/>
+        <text x="200" y="260" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#26312B">Bytt ut med ditt bilde</text>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================
+     HVA JEG KAN HJELPE MED
+     ============================================================ -->
+<section class="hjelp" id="hjelp">
+  <div class="ramme">
+    <div class="hjelp-intro">
+      <span class="merke">Kompetanseområder</span>
+      <h2>Hva jeg kan hjelpe med</h2>
+      <!-- ✏️ REDIGER: Kort innledning -->
+      <p>Du trenger ikke vite nøyaktig hva som er vanskelig for å ta kontakt. Sammen finner vi ut hva du strever med, og hva som kan hjelpe. Dette er områdene jeg jobber mest med:</p>
+    </div>
+
+    <!-- ✏️ REDIGER: Hvert kort under. Du kan legge til flere kort ved å
+         kopiere en hel <article class="kort"> ... </article>-blokk. -->
+    <div class="kort-rutenett">
+
+      <article class="kort">
+        <h3>Angst</h3>
+        <p>Sosial angst, panikkangst og vedvarende bekymring kan gjøre hverdagen slitsom og begrenset. I terapien jobber vi med å forstå angsten, møte det som skremmer – i et tempo du er trygg på – og gradvis ta tilbake friheten din.</p>
+      </article>
+
+      <article class="kort">
+        <h3>Depresjon</h3>
+        <p>Nedstemthet, tap av glede og lite energi kan gjøre selv små ting tunge. I terapien jobber vi med å forstå hva som holder depresjonen ved like, og med små, konkrete skritt som gradvis gir mer overskudd, mening og livslyst.</p>
+      </article>
+
+      <article class="kort">
+        <h3>OCD</h3>
+        <p>Tvangstanker og tvangshandlinger kan stjele mye tid og krefter. Jeg bruker veldokumenterte metoder som eksponering med responsprevensjon (ERP) for å hjelpe deg å bryte mønsteret og få mer ro.</p>
+      </article>
+
+      <article class="kort">
+        <h3>Fobier</h3>
+        <p>En sterk frykt for bestemte situasjoner, steder eller ting kan styre valgene dine mer enn du ønsker. Fobier lar seg ofte behandle effektivt, og mange merker bedring raskere enn de tror.</p>
+      </article>
+
+      <article class="kort">
+        <h3>Autisme</h3>
+        <p>Jeg har særlig kompetanse på autisme hos ungdom og voksne. Sammen kan vi jobbe med selvforståelse, sosiale situasjoner, overbelastning og hvordan hverdagen kan tilpasses slik at den fungerer bedre for deg.</p>
+      </article>
+
+      <article class="kort">
+        <h3>Stressmestring</h3>
+        <p>Langvarig stress og følelsen av å aldri strekke til sliter på både kropp og sinn. Vi kartlegger hva som tapper deg, og bygger konkrete strategier for balanse, grenser og restitusjon.</p>
+      </article>
+
+      <article class="kort">
+        <h3>Livsmestring</h3>
+        <p>Noen ganger handler det ikke om en diagnose, men om livet selv – overganger, valg, relasjoner eller følelsen av å ha stagnert. Samtaler kan gi oversikt, retning og nye måter å møte utfordringene på.</p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     OM MEG
+     ============================================================ -->
+<section class="om" id="om">
+  <div class="ramme">
+
+    <!-- 🖼️ BILDE: Portrettbilde. Bytt ut <svg>-blokken med:
+         <img src="bilder/portrett.jpg" alt="Portrett av psykolog Selstø">      -->
+    <figure class="bue" style="aspect-ratio:4/5">
+      <svg viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plassholder for portrett">
+        <rect width="400" height="500" fill="#DCE4D6"/>
+        <circle cx="200" cy="190" r="80" fill="#A9BCA4"/>
+        <path d="M60 500 Q200 340 340 500 Z" fill="#2F4A3A" opacity=".5"/>
+        <text x="200" y="450" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#26312B">Ditt portrett her</text>
+      </svg>
+    </figure>
+
+    <div>
+      <span class="merke">Om meg</span>
+      <!-- ✏️ REDIGER: Skriv om deg selv her – utdanning, erfaring, verdier -->
+      <h2>Psykolog Selstø</h2>
+      <p style="margin-bottom:1rem">
+        Jeg er autorisert psykolog med bred erfaring fra arbeid med angstlidelser, depresjon, OCD, fobier,
+        autisme og stressrelaterte plager. I møte med meg skal du oppleve å bli tatt på alvor,
+        uten at noe er for stort eller for lite å snakke om.
+      </p>
+      <p style="margin-bottom:1rem">
+        Jeg jobber med anerkjente, forskningsbaserte metoder – blant annet kognitiv atferdsterapi
+        og eksponeringsterapi – og tilpasser alltid behandlingen til deg og dine mål. Målet er ikke
+        bare at symptomene skal bli mindre, men at du skal få et rikere og friere liv.
+      </p>
+      <p style="margin-bottom:2rem">
+        Timer tilbys både på kontoret og som videokonsultasjon, slik at du kan få hjelp uansett
+        hvor i landet du bor.
+      </p>
+      <a href="#booking" class="knapp">Ta kontakt</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIK FOREGÅR DET
+     ============================================================ -->
+<section class="steg">
+  <div class="ramme">
+    <span class="merke">Slik foregår det</span>
+    <h2>Fra første kontakt til første time</h2>
+
+    <div class="steg-rad">
+      <!-- ✏️ REDIGER: De tre stegene -->
+      <div>
+        <span class="steg-nr">1</span>
+        <h3>Bestill time</h3>
+        <p>Bruk bestillingsskjemaet eller booking-knappen. Du trenger ingen henvisning fra lege, og du får som regel time i løpet av kort tid.</p>
+      </div>
+      <div>
+        <span class="steg-nr">2</span>
+        <h3>Første samtale</h3>
+        <p>Vi blir kjent, og du forteller så mye eller lite du vil. Sammen danner vi et bilde av hva du strever med, og hva du ønsker skal bli annerledes.</p>
+      </div>
+      <div>
+        <span class="steg-nr">3</span>
+        <h3>Veien videre</h3>
+        <p>Vi legger en plan sammen – metode, hyppighet og mål. Planen justeres underveis, og du er alltid med på å bestemme retningen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PRISER
+     ============================================================ -->
+<section id="priser">
+  <div class="ramme">
+    <span class="merke">Priser</span>
+    <h2>Hva koster det?</h2>
+    <!-- ✏️ REDIGER: Priser og varighet i tabellen under -->
+    <table class="pris-tabell">
+      <tr><td>Individualterapi, 50 minutter</td><td>1 500 kr</td></tr>
+      <tr><td>Individualterapi, 75 minutter</td><td>2 100 kr</td></tr>
+      <tr><td>Videokonsultasjon, 50 minutter</td><td>1 500 kr</td></tr>
+      <tr><td>Veiledning / annet – etter avtale</td><td>Ta kontakt</td></tr>
+    </table>
+    <p style="margin-top:1.5rem; max-width:640px; font-size:.95rem;">
+      <!-- ✏️ REDIGER: Vilkår, avbestilling, forsikring osv. -->
+      Mange helseforsikringer dekker psykologtimer – sjekk vilkårene hos ditt forsikringsselskap.
+      Avbestilling må skje senest 24 timer før avtalt time, ellers belastes timen i sin helhet.
+    </p>
+  </div>
+</section>
+
+<!-- ============================================================
+     BOOKING
+     ============================================================ -->
+<section class="booking" id="booking" style="background:var(--salvie-lys)">
+  <div class="ramme">
+
+    <div>
+      <span class="merke">Bestill time</span>
+      <h2>Klar til å ta det første steget?</h2>
+      <p style="margin:1rem 0 2rem">
+        Du kan bestille time direkte i den digitale timeboken, eller sende en forespørsel
+        med skjemaet – så svarer jeg så raskt jeg kan, som regel innen én virkedag.
+      </p>
+
+      <!-- ✏️ REDIGER: Lim inn lenken til ditt bookingsystem (f.eks. Timma,
+           ledigpsykolog.no, PasientSky e.l.) i href="" under -->
+      <a href="#" class="knapp" style="margin-bottom:1rem">Åpne timebok og bestill direkte</a>
+
+      <p style="font-size:.95rem; margin-top:1.5rem">
+        <!-- ✏️ REDIGER: Kontaktinformasjon -->
+        Du kan også nå meg på<br>
+        <strong>E-post:</strong> <a href="mailto:post@psykologselsto.no">post@psykologselsto.no</a><br>
+        <strong>Telefon:</strong> <a href="tel:+4700000000">+47 000 00 000</a>
+      </p>
+    </div>
+
+    <!-- Skjemaet åpner e-postprogrammet til den besøkende med utfylt melding.
+         ✏️ REDIGER: Bytt ut e-postadressen i JavaScript-linjen nederst i filen. -->
+    <div class="booking-boks">
+      <h3 style="margin-bottom:.5rem">Send en forespørsel</h3>
+      <form id="bookingSkjema">
+        <label for="navn">Navn</label>
+        <input type="text" id="navn" required>
+
+        <label for="tlf">Telefon</label>
+        <input type="tel" id="tlf">
+
+        <label for="tema">Hva gjelder henvendelsen?</label>
+        <select id="tema">
+          <option>Angst</option>
+          <option>Depresjon</option>
+          <option>OCD</option>
+          <option>Fobier</option>
+          <option>Autisme</option>
+          <option>Stressmestring</option>
+          <option>Livsmestring</option>
+          <option>Annet / usikker</option>
+        </select>
+
+        <label for="melding">Melding (valgfritt)</label>
+        <textarea id="melding" placeholder="Skriv gjerne litt om hva du ønsker hjelp med, og når det passer med time."></textarea>
+
+        <button type="submit" class="knapp">Send forespørsel på e-post</button>
+        <p style="font-size:.82rem; margin-top:.8rem; color:var(--valnott)">
+          Skjemaet åpner e-postprogrammet ditt med en ferdig utfylt melding.
+          Ikke skriv sensitive helseopplysninger i skjemaet.
+        </p>
+      </form>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     VANLIGE SPØRSMÅL
+     ============================================================ -->
+<section class="faq" id="faq">
+  <div class="ramme">
+    <span class="merke">Ofte stilt</span>
+    <h2 style="margin-bottom:2rem">Vanlige spørsmål</h2>
+
+    <!-- ✏️ REDIGER: Legg til/fjern spørsmål ved å kopiere/slette
+         en hel <details> ... </details>-blokk -->
+    <details>
+      <summary>Trenger jeg henvisning fra lege?</summary>
+      <p>Nei. Du kan bestille time direkte, uten henvisning eller ventetid i det offentlige.</p>
+    </details>
+    <details>
+      <summary>Hvor raskt kan jeg få time?</summary>
+      <p>Som regel innen få dager. Bruk timeboken for å se ledige tider, eller send en forespørsel.</p>
+    </details>
+    <details>
+      <summary>Tilbyr du videotimer?</summary>
+      <p>Ja. Videokonsultasjoner gjennomføres på en sikker plattform og fungerer godt for de fleste problemstillinger – uansett hvor i landet du bor.</p>
+    </details>
+    <details>
+      <summary>Hvilke metoder bruker du?</summary>
+      <p>Hovedsakelig kognitiv atferdsterapi (CBT) og eksponeringsbaserte metoder som ERP, i tillegg til stressmestringsverktøy. Metoden velges alltid ut fra hva du strever med og hva som passer deg.</p>
+    </details>
+    <details>
+      <summary>Dekker forsikringen min timene?</summary>
+      <p>Mange helseforsikringer dekker privat psykologhjelp. Sjekk vilkårene dine, eller spør meg – jeg hjelper deg gjerne med dokumentasjonen forsikringsselskapet trenger.</p>
+    </details>
+    <details>
+      <summary>Hva om jeg må avbestille?</summary>
+      <p>Avbestill senest 24 timer før timen, på e-post eller telefon, så koster det ingenting.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============================================================
+     BUNNFELT
+     ============================================================ -->
+<footer>
+  <div class="ramme">
+    <div class="footer-rad">
+      <div>
+        <a href="#" class="logo">Psykolog <span>Selstø</span></a>
+        <p style="margin-top:1rem; font-size:.95rem">
+          <!-- ✏️ REDIGER: Kort beskrivelse -->
+          Samtaleterapi ved angst, depresjon, OCD, fobier, autisme, stress og livsutfordringer.
+          På kontor og video.
+        </p>
+      </div>
+      <div>
+        <h4>Snarveier</h4>
+        <ul>
+          <li><a href="#hjelp">Hva jeg kan hjelpe med</a></li>
+          <li><a href="selvhjelp.html">Selvhjelp</a></li>
+          <li><a href="#om">Om meg</a></li>
+          <li><a href="#priser">Priser</a></li>
+          <li><a href="#booking">Bestill time</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Kontakt</h4>
+        <!-- ✏️ REDIGER: Kontaktinfo og åpningstider -->
+        <ul>
+          <li><a href="mailto:post@psykologselsto.no">post@psykologselsto.no</a></li>
+          <li><a href="tel:+4700000000">+47 000 00 000</a></li>
+          <li>Mandag–fredag: 08–16</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bunn">
+      <!-- ✏️ REDIGER: Årstall og eventuelle lenker til personvern -->
+      © 2026 Psykolog Selstø · Alle rettigheter reservert
+    </div>
+  </div>
+</footer>
+
+<script>
+/* Skjemaet: åpner den besøkendes e-postprogram med utfylt melding.
+   ✏️ REDIGER: Bytt "post@psykologselsto.no" til din e-postadresse. */
+document.getElementById('bookingSkjema').addEventListener('submit', function(e){
+  e.preventDefault();
+  var navn = document.getElementById('navn').value;
+  var tlf = document.getElementById('tlf').value;
+  var tema = document.getElementById('tema').value;
+  var melding = document.getElementById('melding').value;
+  var emne = encodeURIComponent('Timeforespørsel fra nettsiden – ' + navn);
+  var kropp = encodeURIComponent(
+    'Navn: ' + navn + '\nTelefon: ' + tlf + '\nGjelder: ' + tema + '\n\n' + melding
+  );
+  window.location.href = 'mailto:post@psykologselsto.no?subject=' + emne + '&body=' + kropp;
+});
+
+/* Lukk mobilmenyen når man trykker på en lenke */
+document.querySelectorAll('nav a').forEach(function(a){
+  a.addEventListener('click', function(){
+    document.querySelector('nav ul').classList.remove('apen');
+  });
+});
+</script>
+
+</body>
+</html>

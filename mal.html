@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- ============================================================
+     SIDEMAL – bruk denne til å lage NYE sider selv
+     ============================================================
+     Slik lager du en ny side:
+     1. Kopier denne filen og gi kopien et nytt navn, f.eks. "blogg.html"
+        (kun små bokstaver, ingen mellomrom eller æøå i filnavnet).
+     2. Endre tittel, overskrift og innhold (merket med ✏️ REDIGER).
+     3. Legg til en lenke til den nye siden i menyen – både i denne filen,
+        i index.html og i selvhjelp.html, slik:
+        <li><a href="blogg.html">Blogg</a></li>
+     4. Last opp alle filene til Cloudflare Pages på nytt.
+
+     Nyttige byggeklosser du kan kopiere fra de andre sidene:
+     - Nedtrekksboks:  <details class="tema"> ... </details>  (fra selvhjelp.html)
+     - Kort i rutenett: <article class="kort"> ... </article>  (fra index.html)
+     - Knapp:           <a href="..." class="knapp">Tekst</a>
+     - Buet bilde:      <figure class="bue"> <img ...> </figure>
+     ============================================================ -->
+
+<!-- ✏️ REDIGER: Sidens tittel og beskrivelse -->
+<title>Ny side – Psykolog Selstø</title>
+<meta name="description" content="Beskrivelse av den nye siden.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<!-- ============ TOPPMENY (lik på alle sider) ============ -->
+<header>
+  <div class="meny">
+    <a href="index.html" class="logo">Psykolog <span>Selstø</span></a>
+    <button class="meny-knapp" aria-label="Åpne meny" onclick="document.querySelector('nav ul').classList.toggle('apen')">☰</button>
+    <nav>
+      <ul>
+        <li><a href="index.html#hjelp">Hva jeg kan hjelpe med</a></li>
+        <li><a href="selvhjelp.html">Selvhjelp</a></li>
+        <li><a href="index.html#om">Om meg</a></li>
+        <li><a href="index.html#priser">Priser</a></li>
+        <li><a href="index.html#booking" class="knapp knapp--lys">Bestill time</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ SIDETOPP ============ -->
+<div class="side-topp">
+  <div class="ramme">
+    <!-- ✏️ REDIGER: Liten merkelapp, overskrift og ingress -->
+    <span class="merke">Merkelapp</span>
+    <h1>Overskrift på den nye siden</h1>
+    <p>En kort introduksjon til hva denne siden handler om.</p>
+  </div>
+</div>
+
+<!-- ============ INNHOLD ============ -->
+<section>
+  <div class="ramme kategori">
+    <!-- ✏️ REDIGER: Skriv innholdet ditt her. Vanlig tekst legger du i
+         <p> ... </p>, mellomtitler i <h2> ... </h2>. -->
+    <h2>En mellomtittel</h2>
+    <p style="margin-top:1rem">Her skriver du tekst. Du kan lage så mange avsnitt du vil.</p>
+
+    <!-- Eksempel på nedtrekksboks (slett hvis du ikke trenger den): -->
+    <details class="tema" style="margin-top:2rem">
+      <summary>Klikk for å åpne</summary>
+      <div class="tema-innhold">
+        <p>Innhold som vises når boksen åpnes.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ============ BUNNFELT (likt på alle sider) ============ -->
+<footer>
+  <div class="ramme">
+    <div class="footer-rad">
+      <div>
+        <a href="index.html" class="logo">Psykolog <span>Selstø</span></a>
+        <p style="margin-top:1rem; font-size:.95rem">
+          Samtaleterapi ved angst, depresjon, OCD, fobier, autisme, stress og livsutfordringer.
+          På kontor og video.
+        </p>
+      </div>
+      <div>
+        <h4>Snarveier</h4>
+        <ul>
+          <li><a href="index.html#hjelp">Hva jeg kan hjelpe med</a></li>
+          <li><a href="selvhjelp.html">Selvhjelp</a></li>
+          <li><a href="index.html#om">Om meg</a></li>
+          <li><a href="index.html#priser">Priser</a></li>
+          <li><a href="index.html#booking">Bestill time</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Kontakt</h4>
+        <ul>
+          <li><a href="mailto:post@psykologselsto.no">post@psykologselsto.no</a></li>
+          <li><a href="tel:+4700000000">+47 000 00 000</a></li>
+          <li>Mandag–fredag: 08–16</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bunn">
+      © 2026 Psykolog Selstø · Alle rettigheter reservert
+    </div>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('nav a').forEach(function(a){
+  a.addEventListener('click', function(){
+    document.querySelector('nav ul').classList.remove('apen');
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,236 @@
+/* ============================================================
+   FARGER OG UTSEENDE  ✏️ REDIGER gjerne fargekodene her
+   ============================================================ */
+:root{
+  --furuskog:  #1D2F26;   /* mørkeste grønn – topp- og bunnfelt */
+  --gran:      #2F4A3A;   /* hovedgrønn – knapper og overskrifter */
+  --salvie:    #A9BCA4;   /* lys grønn – myke flater */
+  --salvie-lys:#DCE4D6;   /* svært lys grønn – bakgrunnsfelt */
+  --krem:      #F6F2E7;   /* varm hvit – hovedbakgrunn */
+  --sennep:    #C1922F;   /* sennepsgul aksent (mid-century) */
+  --valnott:   #57462F;   /* varm brun – detaljer */
+  --tekst:     #26312B;   /* brødtekst */
+
+  --skrift-overskrift: "Jost", sans-serif;
+  --skrift-brodtekst:  "Lora", serif;
+}
+
+/* ---------- Grunnoppsett ---------- */
+*{ margin:0; padding:0; box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+@media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } *{ transition:none !important; animation:none !important; } }
+
+body{
+  font-family: var(--skrift-brodtekst);
+  color: var(--tekst);
+  background: var(--krem);
+  font-size: 1.06rem;
+  line-height: 1.7;
+}
+h1,h2,h3,h4{ font-family: var(--skrift-overskrift); font-weight:500; color: var(--gran); line-height:1.2; }
+img{ max-width:100%; display:block; }
+a{ color: var(--gran); }
+
+.ramme{ max-width:1100px; margin:0 auto; padding:0 24px; }
+
+/* liten "øyenbryn"-tekst over overskrifter */
+.merke{
+  font-family: var(--skrift-overskrift);
+  font-size:.8rem; letter-spacing:.22em; text-transform:uppercase;
+  color: var(--sennep); display:block; margin-bottom:.8rem; font-weight:600;
+}
+
+.knapp{
+  display:inline-block; font-family: var(--skrift-overskrift);
+  font-size:1rem; letter-spacing:.04em; text-decoration:none;
+  padding:.85rem 2.1rem; border-radius:999px; border:2px solid var(--gran);
+  background: var(--gran); color: var(--krem);
+  transition: background .2s, color .2s;
+}
+.knapp:hover{ background:transparent; color:var(--gran); }
+.knapp:focus-visible, a:focus-visible, summary:focus-visible, button:focus-visible{
+  outline:3px solid var(--sennep); outline-offset:3px;
+}
+.knapp--lys{ background:var(--sennep); border-color:var(--sennep); color:var(--furuskog); }
+.knapp--lys:hover{ background:transparent; color:var(--sennep); }
+.knapp--omriss{ background:transparent; color:var(--gran); }
+.knapp--omriss:hover{ background:var(--gran); color:var(--krem); }
+
+section{ padding:5.5rem 0; }
+
+/* ---------- Toppmeny ---------- */
+header{
+  position:sticky; top:0; z-index:50;
+  background: var(--furuskog);
+}
+.meny{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:1rem 24px; max-width:1100px; margin:0 auto;
+}
+.logo{
+  font-family: var(--skrift-overskrift); font-size:1.25rem; letter-spacing:.06em;
+  color: var(--krem); text-decoration:none; font-weight:600;
+}
+.logo span{ color: var(--sennep); }
+nav ul{ display:flex; gap:1.8rem; list-style:none; align-items:center; }
+nav a{ color: var(--krem); text-decoration:none; font-family: var(--skrift-overskrift); font-size:.98rem; }
+nav a:hover{ color: var(--sennep); }
+nav .knapp{ padding:.5rem 1.4rem; font-size:.95rem; }
+.meny-knapp{ display:none; background:none; border:none; color:var(--krem); font-size:1.8rem; cursor:pointer; }
+
+/* ---------- Hero ---------- */
+.hero{ padding:6rem 0 5.5rem; }
+.hero .ramme{ display:grid; grid-template-columns:1.15fr .85fr; gap:4rem; align-items:center; }
+.hero h1{ font-size:clamp(2.3rem, 5vw, 3.6rem); margin:0 0 1.3rem; }
+.hero p.ingress{ font-size:1.18rem; max-width:34rem; margin-bottom:2.2rem; }
+.hero-knapper{ display:flex; gap:1rem; flex-wrap:wrap; }
+
+/* Buet bilderamme – signaturform inspirert av mid-century-design */
+.bue{
+  border-radius:999px 999px 18px 18px;   /* bue på toppen */
+  overflow:hidden; position:relative;
+  box-shadow: 14px 14px 0 var(--salvie); /* forskjøvet «skygge» i salviegrønn */
+}
+.bue img, .bue svg{ width:100%; height:100%; object-fit:cover; }
+
+/* ---------- Hjelpe-kort ---------- */
+.hjelp{ background: var(--salvie-lys); }
+.hjelp-intro{ max-width:44rem; margin-bottom:3rem; }
+.kort-rutenett{ display:grid; grid-template-columns:repeat(3,1fr); gap:1.6rem; }
+.kort{
+  background: var(--krem); border-radius:18px; padding:2.2rem 1.9rem;
+  position:relative; overflow:hidden;
+}
+.kort::before{               /* liten geometrisk form øverst i hvert kort */
+  content:""; display:block; width:44px; height:44px; margin-bottom:1.2rem;
+  background: var(--gran); border-radius:50%;
+}
+.kort:nth-child(2)::before{ background:var(--sennep); border-radius:999px 999px 0 0; }
+.kort:nth-child(3)::before{ background:var(--salvie); border-radius:0 999px 999px 999px; }
+.kort:nth-child(4)::before{ background:var(--valnott); border-radius:999px 0 999px 999px; }
+.kort:nth-child(5)::before{ background:var(--sennep); border-radius:50%; }
+.kort:nth-child(6)::before{ background:var(--gran); border-radius:999px 999px 0 0; }
+.kort:nth-child(7)::before{ background:var(--salvie); border-radius:999px 999px 999px 0; }
+/* Hvis siste rad bare har ett kort, midtstilles det */
+.kort:last-child:nth-child(3n+1){ grid-column:2; }
+.kort h3{ font-size:1.3rem; margin-bottom:.6rem; }
+.kort p{ font-size:.98rem; }
+
+/* ---------- Om meg ---------- */
+.om .ramme{ display:grid; grid-template-columns:.8fr 1.2fr; gap:4rem; align-items:center; }
+
+/* ---------- Slik foregår det ---------- */
+.steg{ background: var(--furuskog); color: var(--krem); }
+.steg h2, .steg h3{ color: var(--krem); }
+.steg-rad{ display:grid; grid-template-columns:repeat(3,1fr); gap:2.5rem; margin-top:3rem; }
+.steg-nr{
+  font-family: var(--skrift-overskrift); font-size:2.6rem; color: var(--sennep);
+  border-bottom:2px solid var(--salvie); display:inline-block; margin-bottom:1rem;
+  line-height:1.3; padding-right:1.5rem;
+}
+.steg p{ color:#E5EAE2; font-size:.98rem; }
+
+/* ---------- Booking ---------- */
+.booking .ramme{ display:grid; grid-template-columns:1fr 1fr; gap:4rem; }
+.booking-boks{
+  background: var(--salvie-lys); padding:2.5rem; border-radius:18px;
+}
+form label{
+  display:block; font-family: var(--skrift-overskrift);
+  font-size:.92rem; margin:1.1rem 0 .3rem; color: var(--gran); font-weight:500;
+}
+form input, form select, form textarea{
+  width:100%; padding:.75rem .9rem; border:1px solid var(--salvie);
+  border-radius:10px; font-family: var(--skrift-brodtekst); font-size:1rem;
+  background: var(--krem); color: var(--tekst);
+}
+form textarea{ min-height:110px; resize:vertical; }
+form button{ margin-top:1.5rem; cursor:pointer; width:100%; }
+
+/* ---------- Priser ---------- */
+.pris-tabell{ width:100%; border-collapse:collapse; margin-top:2rem; max-width:640px; }
+.pris-tabell td{ padding:1rem .5rem; border-bottom:1px solid var(--salvie); }
+.pris-tabell td:last-child{ text-align:right; font-family:var(--skrift-overskrift); font-weight:600; color:var(--gran); white-space:nowrap; }
+
+/* ---------- FAQ ---------- */
+.faq{ background: var(--salvie-lys); }
+details{
+  background: var(--krem); border-radius:14px; margin-bottom:.9rem;
+  padding:1.1rem 1.5rem; max-width:760px;
+}
+summary{
+  font-family: var(--skrift-overskrift); font-size:1.08rem; font-weight:500;
+  color: var(--gran); cursor:pointer; list-style-position:outside;
+}
+details p{ margin-top:.7rem; font-size:.98rem; }
+
+/* ---------- Bunnfelt ---------- */
+footer{ background: var(--furuskog); color:#DDE4DA; padding:4rem 0 2rem; }
+footer h4{ color: var(--sennep); margin-bottom:1rem; font-size:1.05rem; letter-spacing:.05em; }
+.footer-rad{ display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:3rem; }
+footer a{ color:#DDE4DA; }
+footer ul{ list-style:none; }
+footer li{ margin-bottom:.5rem; }
+.footer-bunn{ margin-top:3rem; padding-top:1.5rem; border-top:1px solid #35493E; font-size:.85rem; color:#9FAE9F; }
+
+/* ---------- Mobil ---------- */
+@media (max-width: 860px){
+  .hero .ramme, .om .ramme, .booking .ramme{ grid-template-columns:1fr; gap:2.5rem; }
+  .kort-rutenett{ grid-template-columns:1fr; }
+  .kort:last-child:nth-child(3n+1){ grid-column:auto; }
+  .steg-rad{ grid-template-columns:1fr; }
+  .footer-rad{ grid-template-columns:1fr; }
+  nav ul{
+    display:none; position:absolute; top:100%; left:0; right:0;
+    background:var(--furuskog); flex-direction:column; padding:1.2rem 24px 1.8rem; gap:1.1rem;
+  }
+  nav ul.apen{ display:flex; }
+  .meny-knapp{ display:block; }
+  .bue{ max-width:420px; margin:0 auto; }
+  section{ padding:3.5rem 0; }
+  .hero{ padding:3.5rem 0; }
+}
+
+/* ---------- Selvhjelp-siden og undersider ---------- */
+.side-topp{                       /* smalt introfelt øverst på undersider */
+  background: var(--furuskog); color: var(--krem);
+  padding:4.5rem 0 3.5rem;
+}
+.side-topp h1{ color: var(--krem); font-size:clamp(2rem,4vw,2.9rem); margin-bottom:.8rem; }
+.side-topp p{ color:#DDE4DA; max-width:44rem; }
+
+.kategori-hopp{                   /* snarveier til kategoriene */
+  display:flex; gap:.8rem; flex-wrap:wrap; margin-top:1.8rem;
+}
+.kategori-hopp a{
+  font-family: var(--skrift-overskrift); font-size:.92rem; text-decoration:none;
+  color: var(--krem); border:1px solid var(--salvie); border-radius:999px;
+  padding:.45rem 1.2rem; transition: background .2s, color .2s;
+}
+.kategori-hopp a:hover{ background: var(--sennep); border-color: var(--sennep); color: var(--furuskog); }
+
+.kategori{ max-width:800px; }
+.kategori > p.kategori-ingress{ margin:1rem 0 2rem; }
+.kategori h2{ display:flex; align-items:center; gap:.9rem; }
+.kategori h2::before{             /* liten mid-century-form foran kategorititler */
+  content:""; width:26px; height:26px; flex:0 0 auto;
+  background: var(--sennep); border-radius:999px 999px 0 999px;
+}
+
+details.tema{ padding:0; overflow:hidden; }
+details.tema summary{
+  padding:1.15rem 1.5rem; position:relative; padding-right:3rem;
+}
+details.tema summary::after{      /* pil som roterer når man åpner */
+  content:"▾"; position:absolute; right:1.4rem; top:1.05rem;
+  color: var(--sennep); font-size:1.1rem; transition: transform .2s;
+}
+details.tema[open] summary::after{ transform: rotate(180deg); }
+details.tema .tema-innhold{ padding:0 1.5rem 1.4rem; }
+details.tema .tema-innhold > p{ margin-bottom:1rem; font-size:.98rem; }
+.ressurs{ list-style:none; }
+.ressurs li{
+  padding:.8rem 0; border-top:1px solid var(--salvie-lys); font-size:.95rem;
+}
+.ressurs li strong a{ font-family: var(--skrift-overskrift); font-weight:500; }
+.ressurs li span{ display:block; color:#4A564E; }
