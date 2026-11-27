@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+
+<!-- ============================================================
+     LESETEST MED BLIKKSPORING
+     ============================================================
+     Bruker webkameraet til å følge blikket mens en forhåndsbestemt
+     tekst leses, og viser etterpå en avspilling av blikksporet.
+     Alt kjøres lokalt i nettleseren – ingen video lagres eller sendes.
+
+     ✏️ REDIGER TEKSTEN: Se "TEKST" i skriptet nederst (SEGMENTER).
+        Hvert avsnitt har et nivå: 'lett', 'middels', 'vanskelig'
+        eller 'svaert'. Spørsmålene ligger rett under (SPORSMAL).
+     ============================================================ -->
+
+<title>Lesetest med blikksporing – Psykolog Selstø</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stil.css">
+
+<style>
+  body.flate-aktiv{ overflow:hidden; }
+  .skjerm[hidden]{ display:none !important; }
+
+  .innhold{ max-width:880px; margin:0 auto; padding:3.2rem 24px 5rem; }
+  .innhold.bred{ max-width:1280px; }
+  .innhold h1{ font-size:clamp(1.9rem,3.6vw,2.6rem); margin-bottom:1rem; }
+  .innhold h2{ font-size:1.4rem; margin:2.4rem 0 .9rem; }
+  .innhold h3{ font-size:1.12rem; margin-bottom:.6rem; }
+  .ingress{ font-size:1.14rem; max-width:40rem; }
+  .liten{ font-size:.9rem; }
+  .dempet{ color:#5C675F; }
+  .boks{ background:var(--salvie-lys); border-radius:18px; padding:1.5rem 1.8rem; margin:1.6rem 0; }
+  .punkt{ padding-left:1.3rem; }
+  .punkt li{ margin:.3rem 0; }
+  .rad{ display:flex; gap:.9rem; flex-wrap:wrap; align-items:center; margin-top:1.4rem; }
+  button.knapp{ cursor:pointer; }
+  button.knapp:disabled{ opacity:.4; cursor:not-allowed; }
+  button.knapp:disabled:hover{ background:var(--gran); color:var(--krem); }
+  .knapp--liten{ padding:.5rem 1.25rem; font-size:.92rem; }
+  .lenkeknapp{ background:none; border:none; color:var(--gran); text-decoration:underline; font:inherit; cursor:pointer; padding:0; }
+  .feil{ color:#9B2C1F; font-family:var(--skrift-overskrift); margin-top:1rem; }
+
+  .felt{ margin:1.4rem 0 .6rem; max-width:420px; }
+  .felt label{ display:block; font-family:var(--skrift-overskrift); font-size:.92rem; color:var(--gran); font-weight:500; margin-bottom:.3rem; }
+  .felt input{ width:100%; padding:.7rem .9rem; border:1px solid var(--salvie); border-radius:10px; font:inherit; background:#fff; color:var(--tekst); }
+  .avkryss{ display:flex; gap:.6rem; align-items:center; font-family:var(--skrift-overskrift); font-size:.98rem; cursor:pointer; }
+  .avkryss input{ width:18px; height:18px; accent-color:var(--gran); }
+
+  /* ---------- Kamera ---------- */
+  .kamera-rad{ display:grid; grid-template-columns:1.25fr 1fr; gap:2.4rem; align-items:start; margin-top:1.2rem; }
+  #forhand{ width:100%; aspect-ratio:4/3; background:var(--furuskog); border-radius:18px; display:block; object-fit:cover; }
+  .status{ list-style:none; font-family:var(--skrift-overskrift); margin-bottom:1.2rem; }
+  .status li{ padding:.55rem 0; border-bottom:1px solid var(--salvie-lys); display:flex; gap:.7rem; align-items:center; }
+  .status li::before{ content:""; width:12px; height:12px; border-radius:50%; background:#C9CEC6; flex:0 0 auto; }
+  .status li[data-ok="ja"]::before{ background:#4E8A4A; }
+  .status li[data-ok="nei"]::before{ background:#C0582F; }
+  .status li[data-ok="vent"]::before{ background:var(--sennep); }
+
+  /* ---------- Fullskjermflater (kalibrering og lesing) ---------- */
+  .flate{ position:fixed; inset:0; z-index:100; background:var(--krem); cursor:none; overflow:hidden; }
+  .flate.med-peker, .med-peker, .med-peker *{ cursor:auto; }
+  .flate-info{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:calc(100% - 48px); max-width:640px; background:#fff; border-radius:18px;
+    padding:2rem 2.2rem; box-shadow:0 12px 48px rgba(29,47,38,.14);
+  }
+  .flate-info h2{ font-size:1.5rem; margin-bottom:.8rem; }
+  .flate-info p{ margin-bottom:.7rem; }
+  .flate-info.nede{ top:auto; bottom:3vh; transform:translateX(-50%); max-width:600px; }
+  .tast{ font-family:var(--skrift-overskrift); color:var(--gran); margin-top:1.2rem; }
+  kbd{ font-family:var(--skrift-overskrift); background:var(--salvie-lys); border:1px solid var(--salvie); border-bottom-width:3px; border-radius:6px; padding:.05rem .5rem; font-size:.92em; }
+
+  .prikk{ position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%; background:var(--sennep); transition:left .35s ease, top .35s ease; }
+  .prikk::after{ content:""; position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:var(--furuskog); }
+  .prikk.krymp{ animation:krymp 1.35s ease-in forwards; }
+  .prikk.drift{ transition:none; width:22px; height:22px; margin:-11px 0 0 -11px; }
+  @keyframes krymp{ from{ transform:scale(1); } to{ transform:scale(.32); } }
+  .hint{ position:absolute; left:0; right:0; bottom:4vh; text-align:center; font-family:var(--skrift-overskrift); color:#8A938C; font-size:1rem; }
+
+  #val-lerret{ position:absolute; inset:0; width:100%; height:100%; }
+  .blikkprikk{ position:absolute; width:24px; height:24px; margin:-12px 0 0 -12px; border-radius:50%; background:rgba(37,99,235,.55); border:2px solid #fff; box-shadow:0 0 0 1px rgba(37,99,235,.6); pointer-events:none; transition:left .07s linear, top .07s linear; }
+
+  .lese-tekst{ position:fixed; font-family:"Lora", Georgia, serif; color:var(--tekst); text-align:left; hyphens:none; }
+  .lese-tekst p{ margin:0; text-indent:2em; }
+  .lese-tekst p.fortsatt{ text-indent:0; }
+  .lese-tekst .o{ white-space:nowrap; }
+
+  /* ---------- Spørsmål ---------- */
+  fieldset.sp{ border:none; background:var(--salvie-lys); border-radius:16px; padding:1.2rem 1.5rem; margin:1rem 0; }
+  fieldset.sp legend{ font-family:var(--skrift-overskrift); font-weight:500; color:var(--gran); font-size:1.05rem; float:left; width:100%; margin-bottom:.6rem; }
+  fieldset.sp label{ display:flex; gap:.6rem; align-items:center; padding:.3rem 0; cursor:pointer; clear:both; }
+  fieldset.sp input{ width:18px; height:18px; accent-color:var(--gran); flex:0 0 auto; }
+
+  /* ---------- Resultat / avspilling ---------- */
+  .res-topp{ display:flex; justify-content:space-between; gap:1.5rem; flex-wrap:wrap; align-items:flex-end; margin-bottom:1.4rem; }
+  .res-topp h1{ margin-bottom:.3rem; }
+  .merkelapp{ display:inline-block; background:var(--sennep); color:var(--furuskog); font-family:var(--skrift-overskrift); font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; border-radius:999px; padding:.15rem .7rem; margin-left:.4rem; vertical-align:middle; }
+  .avspiller{ background:#fff; border-radius:18px; padding:1rem; box-shadow:0 6px 30px rgba(29,47,38,.08); }
+  #lerret{ width:100%; display:block; border-radius:10px; background:var(--krem); }
+  .kontroller{ display:flex; gap:1rem; align-items:center; margin-top:.9rem; font-family:var(--skrift-overskrift); }
+  .kontroller .knapp{ min-width:7.5rem; }
+  #tid{ font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--gran); min-width:9.5rem; }
+  #tidslinje{ flex:1; accent-color:var(--gran); }
+  .stripe-ramme{ position:relative; margin-top:.5rem; height:22px; cursor:pointer; }
+  #stripe{ width:100%; height:22px; display:block; border-radius:6px; }
+  #stripe-hode{ position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--furuskog); pointer-events:none; }
+  .valg{ display:flex; flex-wrap:wrap; gap:.6rem 1.6rem; margin-top:1rem; font-family:var(--skrift-overskrift); font-size:.93rem; align-items:center; }
+  .valg label{ display:flex; gap:.45rem; align-items:center; cursor:pointer; }
+  .valg select{ font:inherit; padding:.25rem .4rem; border-radius:8px; border:1px solid var(--salvie); background:#fff; }
+  .valg input[type=checkbox]{ width:16px; height:16px; accent-color:var(--gran); }
+  .valg input[type=range]{ width:110px; accent-color:var(--gran); }
+  .forklaring{ display:flex; flex-wrap:wrap; gap:.4rem 1.4rem; margin-top:.9rem; font-family:var(--skrift-overskrift); font-size:.85rem; color:#4A564E; }
+  .forklaring span{ display:inline-flex; align-items:center; gap:.4rem; }
+  .farge{ display:inline-block; width:14px; height:14px; border-radius:4px; flex:0 0 auto; }
+  .tabell-ramme{ overflow-x:auto; }
+  table.tabell{ width:100%; border-collapse:collapse; font-family:var(--skrift-overskrift); font-size:.93rem; min-width:860px; }
+  .tabell th{ text-align:left; font-weight:500; color:var(--gran); padding:.6rem .5rem; border-bottom:2px solid var(--salvie); font-size:.85rem; }
+  .tabell td{ padding:.55rem .5rem; border-bottom:1px solid var(--salvie-lys); font-variant-numeric:tabular-nums; }
+  .tabell tr.sum td{ font-weight:600; border-top:2px solid var(--salvie); }
+  .tabell td.niv{ white-space:nowrap; }
+  .tabell td.niv .farge{ margin-right:.45rem; vertical-align:-2px; }
+  .kvalitet{ margin-top:1rem; font-family:var(--skrift-overskrift); font-size:.9rem; color:#4A564E; }
+  .res-knapper{ display:flex; gap:.7rem; flex-wrap:wrap; }
+
+  @media (max-width: 860px){
+    .kamera-rad{ grid-template-columns:1fr; }
+    .kontroller{ flex-wrap:wrap; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="meny">
+    <a href="index.html" class="logo">Psykolog <span>Selstø</span></a>
+  </div>
+</header>
+
+<!-- ============ START ============ -->
+<div id="s-start" class="skjerm innhold">
+  <span class="merke">Kartlegging</span>
+  <h1>Lesetest med blikksporing</h1>
+  <p class="ingress">Programmet bruker webkameraet til å følge blikket mens du leser en kort avisartikkel. Etterpå spilles blikksporet av over teksten.</p>
+
+  <div class="boks">
+    <h3>Slik foregår det</h3>
+    <ol class="punkt">
+      <li><strong>Kamera</strong> – gi tilgang til webkameraet og sett deg til rette foran skjermen.</li>
+      <li><strong>Kalibrering</strong> – følg en prikk med blikket i rundt 40 sekunder.</li>
+      <li><strong>Lesing</strong> – les artikkelen i ditt eget tempo, over noen få sider (3–4 minutter).</li>
+      <li><strong>Avspilling</strong> – blikksporet vises over teksten.</li>
+    </ol>
+    <p class="liten dempet" style="margin-top:.8rem">All bildebehandling skjer lokalt i nettleseren. Ingen video lagres eller sendes noe sted. Bare blikkpunktene tas vare på, og bare hvis du selv laster ned filen.</p>
+  </div>
+
+  <div class="felt">
+    <label for="deltaker">Navn eller ID (valgfritt)</label>
+    <input id="deltaker" type="text" autocomplete="off" placeholder="F.eks. initialer eller saksnummer">
+  </div>
+  <label class="avkryss"><input type="checkbox" id="med-sporsmal" checked> Still forståelsesspørsmål etter lesingen</label>
+
+  <div class="rad">
+    <button class="knapp" id="knapp-start">Start kamera</button>
+  </div>
+  <p id="start-feil" class="feil" hidden></p>
+
+  <p class="liten" style="margin-top:2.4rem">
+    <button class="lenkeknapp" id="knapp-apne">Åpne lagret opptak (.json)</button>
+    &nbsp;·&nbsp;
+    <button class="lenkeknapp" id="knapp-demo">Vis eksempel med simulerte data</button>
+    <input type="file" id="fil" accept=".json,application/json" hidden>
+  </p>
+</div>
+
+<!-- ============ KAMERA ============ -->
+<div id="s-kamera" class="skjerm innhold bred" hidden>
+  <span class="merke">Forberedelse</span>
+  <h1>Sett deg til rette foran kameraet</h1>
+  <div class="kamera-rad">
+    <canvas id="forhand" width="640" height="480"></canvas>
+    <div>
+      <ul class="status">
+        <li id="st-modell" data-ok="vent">Laster blikkmodell …</li>
+        <li id="st-ansikt">Ansikt</li>
+        <li id="st-avstand">Avstand til skjermen</li>
+        <li id="st-plass">Plassering i bildet</li>
+        <li id="st-lys">Lys</li>
+      </ul>
+      <div class="boks liten" style="margin:0 0 1.4rem">
+        <ul class="punkt">
+          <li>Sitt omtrent en armlengde (50–70 cm) fra skjermen, med kameraet rett foran deg.</li>
+          <li>Ha lyset forfra. Unngå vindu eller sterk lampe bak deg.</li>
+          <li>Ta av briller hvis du kan lese godt uten.</li>
+          <li>Hold hodet så stille som mulig gjennom hele testen – gjerne med albuene på bordet.</li>
+        </ul>
+      </div>
+      <button class="knapp" id="knapp-kal" disabled>Start kalibrering</button>
+      <p class="liten dempet" style="margin-top:.7rem">Testen kjøres i fullskjerm.</p>
+      <p id="kamera-melding" class="feil" hidden></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ KALIBRERING ============ -->
+<div id="s-kal" class="skjerm flate" hidden>
+  <div class="flate-info" id="kal-info">
+    <h2>Kalibrering</h2>
+    <p>En prikk vil flytte seg rundt på skjermen. Se på midten av prikken og følg den med blikket til den forsvinner.</p>
+    <p>Hold hodet stille – det er bare øynene som skal bevege seg.</p>
+    <p class="tast">Trykk <kbd>mellomrom</kbd> for å starte</p>
+  </div>
+  <div class="prikk" id="kal-prikk" hidden></div>
+</div>
+
+<!-- ============ VALIDERING ============ -->
+<div id="s-val" class="skjerm flate med-peker" hidden>
+  <canvas id="val-lerret"></canvas>
+  <div class="flate-info nede">
+    <h2 id="val-dom">Kalibreringen er ferdig</h2>
+    <p id="val-tall" class="liten"></p>
+    <p class="liten dempet">Den blå prikken viser hvor programmet tror du ser akkurat nå. Se på noen punkter på skjermen og sjekk at den følger med.</p>
+    <div class="rad">
+      <button class="knapp knapp--omriss" id="knapp-rekal">Kalibrer på nytt (K)</button>
+      <button class="knapp" id="knapp-les">Start lesing (mellomrom)</button>
+    </div>
+  </div>
+  <div class="blikkprikk" id="blikkprikk"></div>
+</div>
+
+<!-- ============ LESING ============ -->
+<div id="s-les" class="skjerm flate" hidden>
+  <div class="flate-info" id="les-info"></div>
+  <div class="lese-tekst" id="les-boks"></div>
+  <div class="prikk drift" id="drift-prikk" hidden></div>
+  <div class="hint" id="drift-hint" hidden>Se på prikken og trykk mellomrom</div>
+  <div class="flate-info med-peker" id="pause-info" hidden>
+    <h2>Testen er satt på pause</h2>
+    <p id="pause-tekst">Fullskjerm ble avsluttet. Blikksporingen er kalibrert for fullskjerm.</p>
+    <div class="rad">
+      <button class="knapp" id="knapp-fortsett">Fortsett i fullskjerm</button>
+      <button class="knapp knapp--omriss" id="knapp-avslutt">Avslutt og vis resultat</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SPØRSMÅL ============ -->
+<div id="s-sp" class="skjerm innhold" hidden>
+  <span class="merke">Nesten ferdig</span>
+  <h1>Spørsmål om teksten</h1>
+  <p>Velg svaret du mener er riktig. Gjett hvis du er usikker.</p>
+  <div id="sp-liste"></div>
+  <div class="rad"><button class="knapp" id="knapp-sp">Vis resultat</button></div>
+</div>
+
+<!-- ============ RESULTAT ============ -->
+<div id="s-res" class="skjerm innhold bred" hidden>
+  <div class="res-topp">
+    <div>
+      <span class="merke">Resultat</span>
+      <h1>Avspilling av blikkspor <span id="res-sim" class="merkelapp" hidden>Simulerte data</span></h1>
+      <p id="res-meta" class="dempet"></p>
+    </div>
+    <div class="res-knapper">
+      <button class="knapp knapp--liten" id="knapp-json">Last ned data (.json)</button>
+      <button class="knapp knapp--liten knapp--omriss" id="knapp-video">Last ned video</button>
+      <button class="knapp knapp--liten knapp--omriss" id="knapp-ny">Ny test</button>
+    </div>
+  </div>
+
+  <div class="avspiller">
+    <canvas id="lerret"></canvas>
+    <div class="kontroller">
+      <button class="knapp knapp--liten" id="knapp-spill">Spill av</button>
+      <span id="tid">0:00 / 0:00</span>
+      <input type="range" id="tidslinje" min="0" max="1000" step="1" value="0" aria-label="Tidslinje">
+    </div>
+    <div class="stripe-ramme" id="stripe-ramme" title="Hvilket nivå blikket var på over tid">
+      <canvas id="stripe"></canvas>
+      <div id="stripe-hode"></div>
+    </div>
+    <div class="valg">
+      <label>Visning
+        <select id="modus">
+          <option value="spor">Blikkspor</option>
+          <option value="fiks">Fiksasjoner (linjekorrigert)</option>
+        </select>
+      </label>
+      <label>Hastighet
+        <select id="fart">
+          <option value="0.5">0,5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option>
+        </select>
+      </label>
+      <label>Sporlengde <input type="range" id="sporlengde" min="0.3" max="5" step="0.1" value="1.5"> <output id="sporlengde-ut">1,5 s</output></label>
+      <label><input type="checkbox" id="vis-fiks" checked> Fiksasjoner</label>
+      <label><input type="checkbox" id="vis-nivaa" checked> Marker vanskegrad</label>
+      <label><input type="checkbox" id="vis-varme"> Lesetid per ord</label>
+      <label><input type="checkbox" id="vis-drift" checked> Driftkorreksjon</label>
+    </div>
+    <div class="forklaring" id="forklaring"></div>
+  </div>
+
+  <h2>Oppsummering per avsnitt</h2>
+  <div class="tabell-ramme"><table class="tabell" id="res-tabell"></table></div>
+  <p class="kvalitet" id="res-kvalitet"></p>
+  <details style="margin-top:1.4rem">
+    <summary>Forklaring av målene</summary>
+    <ul class="punkt liten" style="margin-top:.7rem">
+      <li><strong>Lesetid</strong> – samlet tid blikket var på ordene i avsnittet, inkludert gjenlesing.</li>
+      <li><strong>Tid per ord</strong> – lesetid delt på antall ord i avsnittet.</li>
+      <li><strong>Fiksasjoner</strong> – antall stopp blikket gjorde på ordene i avsnittet. <strong>Snittvarighet</strong> er gjennomsnittlig lengde på hvert stopp.</li>
+      <li><strong>Regresjoner</strong> – andel blikkbevegelser bakover i teksten som startet i avsnittet.</li>
+      <li><strong>Gjenlesing</strong> – andel av lesetiden som ble brukt på ord blikket allerede hadde vært på.</li>
+      <li><strong>Ord lest 3+ ganger</strong> – ord blikket kom tilbake til minst tre ganger (Stern mfl., 2024).</li>
+      <li>Webkamera gir lavere presisjon enn laboratorieutstyr. Linjenivå er pålitelig når kalibreringen er god; enkeltord er omtrentlige. Sammenligningen mellom avsnittene i samme test er det mest robuste.</li>
+    </ul>
+  </details>
+</div>
+
+<video id="video" playsinline muted autoplay style="position:fixed; right:0; bottom:0; width:160px; height:120px; opacity:0.001; pointer-events:none; z-index:-1"></video>
+
+<script type="module">
+/* ============================================================
+   TEKST ✏️ REDIGER
+   Én sammenhengende avisartikkel. Vanskegraden skifter mellom
+   avsnittene: lett → vanskelig → lett → middels → svært vanskelig → lett.
+   Lette avsnitt: korte setninger, vanlige ord, svært forutsigbart innhold.
+   Vanskelige avsnitt: lange setninger, sjeldne ord, tall og innskutte ledd.
+   ============================================================ */
+const SEGMENTER = [
+  { nivaa: 'lett', setninger: [
+    'Det var en kald morgen i byen, og det hadde snødd hele natten.',
+    'Folk sto opp tidlig for å måke snø før de skulle på jobb.',
+    'Barna gledet seg til å gå på ski og kaste snøball i skolegården.',
+    'Bussene var forsinket, slik de nesten alltid er når det kommer mye snø.',
+    'På radioen ba de alle bilister om å kjøre forsiktig og holde god avstand.'
+  ]},
+  { nivaa: 'vanskelig', setninger: [
+    'Ifølge meteorologene skyldtes nedbøren et kraftig lavtrykk fra Nordsjøen som møtte en kile av kald kontinentalluft over Østlandet, noe som lokalt ga opptil 43 centimeter nysnø i løpet av ni timer.',
+    'Kommunens brøyteentreprenør, som i fjor høst vant anbudet med et tilbud elleve prosent under nærmeste konkurrent, er kontraktsforpliktet til å rydde hovedveinettet innen fire timer etter at snøfallet har passert en fastsatt terskelverdi.',
+    'Først etter seks og en halv time var imidlertid samtlige prioriterte strekninger farbare, og i flere av bydelens bratteste stigninger ble det registrert gjentatte utforkjøringer med vogntog uten tilstrekkelig kjettingutrustning.',
+    'Samferdselsetaten avviser overfor avisen at forsinkelsen utgjør et kontraktsbrudd, ettersom avtalens bestemmelser om force majeure etter etatens vurdering kommer til anvendelse når nedbørsintensiteten overstiger det dimensjonerende nivået.',
+    'Opposisjonen har på sin side varslet at den vil kreve en uavhengig gjennomgang av både anbudsprosessen og de økonomiske insentivene i kontrakten.'
+  ]},
+  { nivaa: 'lett', setninger: [
+    'Utover dagen ble det heldigvis bedre.',
+    'Solen kom frem, og snøen glitret i lyset.',
+    'Mange tok med seg barna ut for å ake i bakken bak skolen.',
+    'På kafeen i sentrum var det lang kø for varm kakao og boller.'
+  ]},
+  { nivaa: 'middels', setninger: [
+    'Snøfallet har likevel blåst liv i en debatt som har pågått i flere år, nemlig hvordan byen skal håndtere et stadig mer uforutsigbart vintervær.',
+    'Klimaforskere peker på at hyppige skifter mellom mildvær og kulde gir mer is på veiene, noe som øker både ulykkesrisikoen og behovet for strøing.',
+    'I fjor brukte kommunen nesten dobbelt så mye sand og salt som for ti år siden, og utgiftene har steget tilsvarende.',
+    'Flere politikere mener derfor at det er på tide å vurdere nye løsninger, for eksempel varmekabler i de mest utsatte bakkene.'
+  ]},
+  { nivaa: 'svaert', setninger: [
+    'En samfunnsøkonomisk kost–nytte-analyse utarbeidet av et rådgivende ingeniørfirma konkluderer imidlertid med at elektrisk oppvarming av veibanen kun er lønnsom på strekninger med en stigningsgrad over åtte prosent og en årsdøgntrafikk som overstiger 12 000 kjøretøy.',
+    'Analysen forutsetter dessuten en kalkulasjonsrente på fire prosent og en gjennomsnittlig kraftpris på under 85 øre per kilowattime gjennom anleggets estimerte levetid på tretti år, forutsetninger som kritikere betegner som urealistisk optimistiske.',
+    'Inkluderes også de indirekte virkningene av redusert saltbruk, herunder lavere korrosjonsskader på kjøretøy og konstruksjoner samt mindre avrenning av klorider til nærliggende vassdrag, endres imidlertid regnestykket vesentlig.',
+    'Bystyret skal etter planen behandle saken i et ekstraordinært møte i mars, men det er foreløpig uklart om administrasjonens innstilling vil omfatte en tidsavgrenset pilotordning eller en mer omfattende utbygging.'
+  ]},
+  { nivaa: 'lett', setninger: [
+    'For de fleste var det likevel andre ting som var viktigst denne dagen.',
+    'De ville bare hjem, få av seg de våte klærne og spise middag.',
+    'Om kvelden var det stille i gatene, og snøen lå hvit og myk over hele byen.',
+    'I morgen skulle det bli sol og fem kuldegrader.'
+  ]}
+];
+
+/* ✏️ REDIGER: Ett spørsmål per avsnitt. "riktig" er nummeret på riktig svar (0 = første). */
+const SPORSMAL = [
+  { seg: 0, q: 'Hvorfor var bussene forsinket?',
+    alt: ['Det hadde kommet mye snø', 'Sjåførene streiket', 'Det var veiarbeid i sentrum', 'Det var en helligdag'], riktig: 0 },
+  { seg: 1, q: 'Hvor lang tid har brøyteentreprenøren ifølge kontrakten på å rydde hovedveinettet?',
+    alt: ['To timer', 'Fire timer', 'Seks og en halv time', 'Ni timer'], riktig: 1 },
+  { seg: 2, q: 'Hva var det lang kø for på kafeen?',
+    alt: ['Kaffe og vafler', 'Varm kakao og boller', 'Suppe og brød', 'Is'], riktig: 1 },
+  { seg: 3, q: 'Hvor mye sand og salt brukte kommunen i fjor, sammenlignet med for ti år siden?',
+    alt: ['Omtrent like mye', 'Halvparten så mye', 'Nesten dobbelt så mye', 'Fire ganger så mye'], riktig: 2 },
+  { seg: 4, q: 'Hvor er oppvarming av veibanen lønnsom, ifølge analysen?',
+    alt: ['På alle bussruter i sentrum', 'Der det er bratt og svært mye trafikk', 'Bare i nærheten av vassdrag', 'På alle kommunale veier'], riktig: 1 },
+  { seg: 5, q: 'Hvordan skulle været bli dagen etter?',
+    alt: ['Mer snø', 'Regn og mildvær', 'Sol og fem kuldegrader', 'Sterk vind'], riktig: 2 }
+];
+
+const NIVAA = {
+  lett:      { navn: 'Lett',            farge: '#5E8F5A', tint: 'rgba(94,143,90,.17)' },
+  middels:   { navn: 'Middels',         farge: '#C1922F', tint: 'rgba(193,146,47,.20)' },
+  vanskelig: { navn: 'Vanskelig',       farge: '#B4562E', tint: 'rgba(180,86,46,.16)' },
+  svaert:    { navn: 'Svært vanskelig', farge: '#7A2E3A', tint: 'rgba(122,46,58,.17)' }
+};
+
+const MP_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
+const MODELL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const BLAA = [37, 99, 235];
+
+/* ============================================================
+   HJELPEFUNKSJONER
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const snitt = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : NaN;
+function median(a) {
+  if (!a.length) return NaN;
+  const b = [...a].sort((x, y) => x - y), m = b.length >> 1;
+  return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2;
+}
+function medianFilter(a, k) {
+  const h = k >> 1;
+  return a.map((_, i) => median(a.slice(Math.max(0, i - h), Math.min(a.length, i + h + 1))));
+}
+function glidende(a, k) {
+  const h = k >> 1;
+  return a.map((_, i) => snitt(a.slice(Math.max(0, i - h), Math.min(a.length, i + h + 1))));
+}
+function stokk(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const tall = (v, d = 0) => Number(v).toLocaleString('nb-NO', { minimumFractionDigits: d, maximumFractionDigits: d });
+function tidTekst(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function lastNed(blob, navn) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = navn;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+function filnavn(okt, ending) {
+  const id = (okt.id || 'opptak').toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a')
+    .normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'opptak';
+  const d = new Date(okt.dato);
+  const p = n => String(n).padStart(2, '0');
+  return `lesetest_${id}_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.${ending}`;
+}
+// Første indeks i sortert liste der verdien er >= v
+function nedre(a, v) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < v) lo = m + 1; else hi = m; } return lo; }
+
+let tilstand = 'start';
+function visSkjerm(id) {
+  document.querySelectorAll('.skjerm').forEach(s => { s.hidden = s.id !== id; });
+  document.body.classList.toggle('flate-aktiv', ['s-kal', 's-val', 's-les'].includes(id));
+  document.activeElement?.blur?.();
+  window.scrollTo(0, 0);
+}
+function settStatus(id, ok, tekst) { const li = $('#' + id); li.dataset.ok = ok; li.textContent = tekst; }
+
+let pauset = false;
+function ventTast(taster, minMs = 0) {
+  const t0 = performance.now();
+  return new Promise(res => {
+    const ferdig = v => { removeEventListener('keydown', h, true); removeEventListener('lesetest-avbryt', a); res(v); };
+    const h = e => {
+      if (!taster.includes(e.key)) return;
+      e.preventDefault();
+      if (pauset || performance.now() - t0 < minMs) return;
+      ferdig(e.key);
+    };
+    const a = () => ferdig('avbryt');
+    addEventListener('keydown', h, true);
+    addEventListener('lesetest-avbryt', a);
+  });
+}
+const avbryt = () => dispatchEvent(new Event('lesetest-avbryt'));
+const trykk = key => dispatchEvent(new KeyboardEvent('keydown', { key }));
+
+/* ============================================================
+   ANSIKTS- OG ØYESPORING (MediaPipe Face Landmarker)
+   ============================================================ */
+const sporer = {
+  video: $('#video'), strom: null, landmarker: null, aktiv: false, sisteTid: -1,
+  lyttere: new Set(), fps: 0, _n: 0, _t: 0,
+  async startKamera() {
+    if (this.strom) return;
+    this.strom = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false
+    });
+    this.video.srcObject = this.strom;
+    await this.video.play();
+  },
+  async lastModell() {
+    if (this.landmarker) return;
+    const vision = await import(`${MP_URL}/vision_bundle.mjs`);
+    const filer = await vision.FilesetResolver.forVisionTasks(`${MP_URL}/wasm`);
+    const valg = delegate => ({
+      baseOptions: { modelAssetPath: MODELL_URL, delegate },
+      runningMode: 'VIDEO', numFaces: 1,
+      outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true
+    });
+    try { this.landmarker = await vision.FaceLandmarker.createFromOptions(filer, valg('GPU')); }
+    catch (e) { this.landmarker = await vision.FaceLandmarker.createFromOptions(filer, valg('CPU')); }
+  },
+  start() {
+    if (this.aktiv) return;
+    this.aktiv = true;
+    const loop = () => { if (!this.aktiv) return; this.steg(); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  },
+  steg() {
+    const v = this.video;
+    if (!this.landmarker || v.readyState < 2 || v.currentTime === this.sisteTid) return;
+    this.sisteTid = v.currentTime;
+    const t = performance.now();
+    let res;
+    try { res = this.landmarker.detectForVideo(v, t); } catch (e) { return; }
+    const r = trekkUt(res, v.videoWidth, v.videoHeight);
+    r.t = t;
+    this._n++;
+    if (t - this._t > 1000) { this.fps = this._n * 1000 / (t - this._t); this._n = 0; this._t = t; }
+    for (const l of this.lyttere) l(r);
+  },
+  stopp() {
+    this.aktiv = false;
+    this.strom?.getTracks().forEach(tr => tr.stop());
+    this.strom = null;
+  }
+};
+
+function oye(p1, p2, topp, bunn) {
+  const c = [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2];
+  const dx = p2[0] - p1[0], dy = p2[1] - p1[1], w = Math.hypot(dx, dy) || 1;
+  const ex = [dx / w, dy / w];
+  return { c, w, ex, ey: [-ex[1], ex[0]], topp, bunn, p1, p2 };
+}
+function irisRel(o, i) {
+  const d = [i[0] - o.c[0], i[1] - o.c[1]];
+  return {
+    u: (d[0] * o.ex[0] + d[1] * o.ex[1]) / o.w,
+    v: (d[0] * o.ey[0] + d[1] * o.ey[1]) / o.w,
+    a: Math.hypot(o.topp[0] - o.bunn[0], o.topp[1] - o.bunn[1]) / o.w
+  };
+}
+// Gjør om ett kamerabilde til en egenskapsvektor for blikkmodellen
+function trekkUt(res, vw, vh) {
+  const L = res?.faceLandmarks?.[0];
+  if (!L || L.length < 478) return { ok: false };
+  const P = i => [L[i].x * vw, L[i].y * vh];
+  const A = oye(P(33), P(133), P(159), P(145));
+  const B = oye(P(362), P(263), P(386), P(374));
+  let iA = P(468), iB = P(473);
+  if (Math.hypot(iA[0] - B.c[0], iA[1] - B.c[1]) < Math.hypot(iA[0] - A.c[0], iA[1] - A.c[1])) [iA, iB] = [iB, iA];
+  const a = irisRel(A, iA), b = irisRel(B, iB);
+  const bs = {};
+  for (const c of res.faceBlendshapes?.[0]?.categories || []) bs[c.categoryName] = c.score;
+  const g = n => bs[n] ?? 0;
+  const blunk = g('eyeBlinkLeft') > 0.55 && g('eyeBlinkRight') > 0.55;
+  const m = res.facialTransformationMatrixes?.[0]?.data;
+  let yaw = 0, pitch = 0, roll = 0, tx = 0, ty = 0, tz = 0;
+  if (m) {
+    yaw = Math.atan2(m[8], m[10]);
+    pitch = Math.asin(Math.max(-1, Math.min(1, -m[9])));
+    roll = Math.atan2(m[1], m[5]);
+    tx = m[12]; ty = m[13]; tz = m[14];
+  }
+  const u = (a.u + b.u) / 2, v = (a.v + b.v) / 2;
+  const f = [
+    a.u, a.v, b.u, b.v, a.a, b.a, u * u, v * v, u * v,
+    yaw, pitch, roll, tx, ty, tz, yaw * u, pitch * v,
+    g('eyeLookUpLeft'), g('eyeLookUpRight'), g('eyeLookDownLeft'), g('eyeLookDownRight'),
+    g('eyeLookInLeft'), g('eyeLookInRight'), g('eyeLookOutLeft'), g('eyeLookOutRight')
+  ];
+  return {
+    ok: true, f, blunk,
+    avstand: Math.hypot(A.c[0] - B.c[0], A.c[1] - B.c[1]) / vw,
+    cx: (A.c[0] + B.c[0]) / 2 / vw, cy: (A.c[1] + B.c[1]) / 2 / vh,
+    tegning: { A, B, iA, iB }
+  };
+}
+
+/* ============================================================
+   BLIKKMODELL – ridge-regresjon fra øye-/hodeegenskaper til skjermpunkt.
+   Regulariseringen velges med krysssvalidering (ett punkt holdes ute av gangen).
+   ============================================================ */
+function los(A, b) {
+  const n = A.length, M = A.map((r, i) => [...r, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    [M[c], M[p]] = [M[p], M[c]];
+    const d = M[c][c] || 1e-12;
+    for (let r = c + 1; r < n; r++) {
+      const k = M[r][c] / d;
+      if (k) for (let j = c; j <= n; j++) M[r][j] -= k * M[c][j];
+    }
+  }
+  const x = new Array(n).fill(0);
+  for (let r = n - 1; r >= 0; r--) {
+    let s = M[r][n];
+    for (let j = r + 1; j < n; j++) s -= M[r][j] * x[j];
+    x[r] = s / (M[r][r] || 1e-12);
+  }
+  return x;
+}
+function ridge(Z, Y, idx, lam) {
+  const d = Z[0].length, n = idx.length;
+  const zm = new Array(d).fill(0), ym = [0, 0];
+  for (const i of idx) { for (let j = 0; j < d; j++) zm[j] += Z[i][j]; ym[0] += Y[i][0]; ym[1] += Y[i][1]; }
+  for (let j = 0; j < d; j++) zm[j] /= n;
+  ym[0] /= n; ym[1] /= n;
+  const A = Array.from({ length: d }, () => new Array(d).fill(0));
+  const bx = new Array(d).fill(0), by = new Array(d).fill(0);
+  for (const i of idx) {
+    const z = Z[i].map((v, j) => v - zm[j]);
+    const yx = Y[i][0] - ym[0], yy = Y[i][1] - ym[1];
+    for (let j = 0; j < d; j++) {
+      bx[j] += z[j] * yx; by[j] += z[j] * yy;
+      for (let k = j; k < d; k++) A[j][k] += z[j] * z[k];
+    }
+  }
+  for (let j = 0; j < d; j++) { for (let k = 0; k < j; k++) A[j][k] = A[k][j]; A[j][j] += lam * n; }
+  return { zm, ym, wx: los(A, bx), wy: los(A, by) };
+}
+function ridgePred(m, z) {
+  let x = m.ym[0], y = m.ym[1];
+  for (let j = 0; j < z.length; j++) { const d = z[j] - m.zm[j]; x += d * m.wx[j]; y += d * m.wy[j]; }
+  return [x, y];
+}
+class Blikkmodell {
+  tren(X, Y, G) {
+    const d = X[0].length, n = X.length;
+    this.mu = new Array(d).fill(0); this.sd = new Array(d).fill(0);
+    for (const r of X) r.forEach((v, j) => { this.mu[j] += v / n; });
+    for (const r of X) r.forEach((v, j) => { this.sd[j] += (v - this.mu[j]) ** 2 / n; });
+    this.sd = this.sd.map(s => Math.sqrt(s) > 1e-9 ? Math.sqrt(s) : 1);
+    const Z = X.map(r => this.std(r));
+    const grupper = [...new Set(G)];
+    let best = null;
+    for (const lam of [0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1]) {
+      const feil = [];
+      for (const g of grupper) {
+        const tr = [], te = [];
+        G.forEach((gi, i) => (gi === g ? te : tr).push(i));
+        const m = ridge(Z, Y, tr, lam);
+        const p = te.map(i => ridgePred(m, Z[i]));
+        feil.push(Math.hypot(median(p.map(q => q[0])) - Y[te[0]][0], median(p.map(q => q[1])) - Y[te[0]][1]));
+      }
+      const e = snitt(feil);
+      if (!best || e < best.e) best = { lam, e };
+    }
+    this.lambda = best.lam; this.cvFeil = best.e;
+    this.m = ridge(Z, Y, X.map((_, i) => i), best.lam);
+  }
+  std(f) { return f.map((v, j) => (v - this.mu[j]) / this.sd[j]); }
+  pred(f) { return ridgePred(this.m, this.std(f)); }
+}
+
+// Fjerner målinger der blikket tydelig var et annet sted enn prikken
+function fjernAvvik(fs) {
+  if (fs.length < 5) return fs;
+  const k = [0, 1, 2, 3];
+  const med = k.map(j => median(fs.map(f => f[j])));
+  const mad = k.map((j, i) => Math.max(1e-3, median(fs.map(f => Math.abs(f[j] - med[i])))));
+  return fs.filter(f => k.every((j, i) => Math.abs(f[j] - med[i]) <= 3.5 * mad[i]));
+}
+
+/* ============================================================
+   SIDEOPPSETT – teksten deles i sider som passer skjermen
+   ============================================================ */
+function lesOppsett(W, H) {
+  const fs = Math.round(Math.min(34, Math.max(20, W / 62)));
+  const lh = Math.round(fs * 2.5);
+  const bredde = Math.round(Math.min(W * 0.84, fs * 46));
+  return { W, H, fs, lh, bredde, venstre: Math.round((W - bredde) / 2), topp: Math.round(H * 0.11), maksH: Math.round(H * 0.78) };
+}
+function setningsliste(tekst) {
+  let n = 0;
+  const ut = [];
+  tekst.forEach((seg, si) => seg.setninger.forEach((t, k) => {
+    ut.push({ seg: si, sent: k, ord: t.trim().split(/\s+/).map(w => ({ t: w, n: n++ })) });
+  }));
+  return ut;
+}
+function stilBoks(boks, o) {
+  Object.assign(boks.style, { left: o.venstre + 'px', top: o.topp + 'px', width: o.bredde + 'px', fontSize: o.fs + 'px', lineHeight: o.lh + 'px' });
+}
+function fyllBoks(boks, setn) {
+  boks.innerHTML = '';
+  let p = null, seg = -1;
+  for (const s of setn) {
+    if (s.seg !== seg) {
+      p = document.createElement('p');
+      if (s.sent > 0) p.className = 'fortsatt';
+      boks.append(p); seg = s.seg;
+    } else p.append(' ');
+    s.ord.forEach((w, k) => {
+      if (k) p.append(' ');
+      const sp = document.createElement('span');
+      sp.className = 'o'; sp.textContent = w.t; sp.dataset.s = s.seg; sp.dataset.n = w.n;
+      p.append(sp);
+    });
+  }
+}
+function antallLinjer(boks) {
+  const topper = new Set();
+  boks.querySelectorAll('span.o').forEach(sp => topper.add(Math.round(sp.getBoundingClientRect().top)));
+  return topper.size;
+}
+function byggSider(opp, setn) {
+  const maaler = document.createElement('div');
+  maaler.className = 'lese-tekst';
+  stilBoks(maaler, opp);
+  maaler.style.visibility = 'hidden';
+  document.body.append(maaler);
+  const del = maks => {
+    const sider = [];
+    let i = 0;
+    while (i < setn.length) {
+      let slutt = i + 1;
+      for (let j = i + 1; j <= setn.length; j++) {
+        fyllBoks(maaler, setn.slice(i, j));
+        if (antallLinjer(maaler) > maks) break;
+        slutt = j;
+      }
+      sider.push(setn.slice(i, slutt));
+      i = slutt;
+    }
+    return sider;
+  };
+  // Minste linjetall som gir like få sider – gir jevnt fylte sider i stedet for en nesten tom siste side
+  const maks = Math.max(3, Math.floor(opp.maksH / opp.lh));
+  let sider = del(maks);
+  for (let m = Math.max(3, Math.ceil(maks * 0.6)); m < maks; m++) {
+    const forsok = del(m);
+    if (forsok.length === sider.length) { sider = forsok; break; }
+  }
+  maaler.remove();
+  return sider;
+}
+function malOrd(boks) {
+  const r1 = v => Math.round(v * 10) / 10;
+  const ord = [...boks.querySelectorAll('span.o')].map(sp => {
+    const r = sp.getBoundingClientRect();
+    return { t: sp.textContent, x: r1(r.left), y: r1(r.top), w: r1(r.width), h: r1(r.height), s: +sp.dataset.s, n: +sp.dataset.n };
+  });
+  const topper = [];
+  for (const o of ord) {
+    let l = topper.findIndex(t => Math.abs(t - o.y) < 3);
+    if (l < 0) { topper.push(o.y); l = topper.length - 1; }
+    o.l = l;
+  }
+  const linjer = topper.map((_, l) => r1(snitt(ord.filter(o => o.l === l).map(o => o.y + o.h / 2))));
+  return { ord, linjer };
+}
+
+/* ============================================================
+   KAMERA-OPPSETT
+   ============================================================ */
+let sisteRamme = null, sisteAnsikt = 0, lysniva = null;
+const lysLerret = document.createElement('canvas');
+lysLerret.width = 64; lysLerret.height = 48;
+
+sporer.lyttere.add(r => { sisteRamme = r; if (r.ok) sisteAnsikt = r.t; });
+
+function maalLys() {
+  const v = sporer.video;
+  if (!v.videoWidth) return;
+  const c = lysLerret.getContext('2d', { willReadFrequently: true });
+  c.drawImage(v, 0, 0, 64, 48);
+  const d = c.getImageData(0, 0, 64, 48).data;
+  let s = 0;
+  for (let i = 0; i < d.length; i += 4) s += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  lysniva = s / (d.length / 4);
+}
+
+let sistStatus = 0;
+function kameraLoop() {
+  if (tilstand !== 'kamera') return;
+  const c = $('#forhand'), v = sporer.video;
+  if (v.videoWidth) {
+    if (c.width !== v.videoWidth) { c.width = v.videoWidth; c.height = v.videoHeight; }
+    const ctx = c.getContext('2d');
+    ctx.save();
+    ctx.translate(c.width, 0); ctx.scale(-1, 1);
+    ctx.drawImage(v, 0, 0);
+    const r = sisteRamme;
+    if (r?.ok && performance.now() - r.t < 400) {
+      const { A, B, iA, iB } = r.tegning;
+      ctx.lineWidth = Math.max(2, c.width / 400);
+      for (const [o, i] of [[A, iA], [B, iB]]) {
+        ctx.strokeStyle = 'rgba(246,242,231,.9)';
+        ctx.beginPath(); ctx.ellipse(o.c[0], o.c[1], o.w * 0.62, o.w * 0.42, Math.atan2(o.ex[1], o.ex[0]), 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = 'rgba(193,146,47,.95)';
+        ctx.beginPath(); ctx.arc(i[0], i[1], Math.max(3, o.w * 0.1), 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  const na = performance.now();
+  if (na - sistStatus > 300) { sistStatus = na; oppdaterKameraStatus(); }
+  requestAnimationFrame(kameraLoop);
+}
+function oppdaterKameraStatus() {
+  if (sporer.landmarker) settStatus('st-modell', sporer.fps > 12 ? 'ja' : 'vent', `Blikkmodell klar · ${tall(sporer.fps)} bilder/s`);
+  const r = sisteRamme, harAnsikt = r?.ok && performance.now() - sisteAnsikt < 700;
+  settStatus('st-ansikt', harAnsikt ? 'ja' : 'nei', harAnsikt ? 'Ansikt funnet' : 'Finner ikke ansiktet');
+  if (harAnsikt) {
+    const a = r.avstand;
+    settStatus('st-avstand', a > 0.17 ? 'nei' : a < 0.055 ? 'nei' : 'ja',
+      a > 0.17 ? 'Avstand: for nær – flytt deg litt bakover' : a < 0.055 ? 'Avstand: for langt unna – flytt deg nærmere' : 'Avstand: bra');
+    const midt = r.cx > 0.28 && r.cx < 0.72 && r.cy > 0.2 && r.cy < 0.72;
+    settStatus('st-plass', midt ? 'ja' : 'nei', midt ? 'Plassering: midt i bildet' : 'Plassering: flytt deg mot midten av bildet');
+  } else {
+    settStatus('st-avstand', '', 'Avstand til skjermen');
+    settStatus('st-plass', '', 'Plassering i bildet');
+  }
+  maalLys();
+  if (lysniva != null) {
+    settStatus('st-lys', lysniva < 55 ? 'nei' : lysniva > 225 ? 'vent' : 'ja',
+      lysniva < 55 ? 'Lys: for mørkt – skru på lys foran deg' : lysniva > 225 ? 'Lys: svært lyst bilde' : 'Lys: bra');
+  }
+  $('#knapp-kal').disabled = !(sporer.landmarker && harAnsikt);
+}
+
+$('#knapp-start').onclick = async () => {
+  const feil = $('#start-feil');
+  feil.hidden = true;
+  if (!navigator.mediaDevices?.getUserMedia) {
+    feil.textContent = 'Nettleseren gir ikke tilgang til kamera her. Åpne siden via https (eller localhost) i Chrome, Edge eller Firefox.';
+    feil.hidden = false; return;
+  }
+  try { await sporer.startKamera(); }
+  catch (e) {
+    feil.textContent = 'Fikk ikke tilgang til kameraet. Sjekk at nettleseren har lov til å bruke kameraet, og at ingen andre programmer bruker det.';
+    feil.hidden = false; return;
+  }
+  tilstand = 'kamera';
+  visSkjerm('s-kamera');
+  kameraLoop();
+  try {
+    await sporer.lastModell();
+    sporer.start();
+  } catch (e) {
+    console.error(e);
+    settStatus('st-modell', 'nei', 'Kunne ikke laste blikkmodellen – sjekk internettforbindelsen og last siden på nytt');
+  }
+};
+
+function tilbakeTilKamera(melding) {
+  tilstand = 'kamera';
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  visSkjerm('s-kamera');
+  const m = $('#kamera-melding');
+  m.textContent = melding || ''; m.hidden = !melding;
+  kameraLoop();
+}
+
+/* ============================================================
+   KALIBRERING OG VALIDERING
+   ============================================================ */
+let modell = null, kalInfo = null, kalAvbrutt = false;
+const nylige = [];
+let glattBlikk = null;
+
+// Holder de siste blikkpunktene (til driftkontroll og live-prikk)
+sporer.lyttere.add(r => {
+  if (!modell || !r.ok || r.blunk) return;
+  const [x, y] = modell.pred(r.f);
+  nylige.push({ t: r.t, x, y });
+  while (nylige.length && r.t - nylige[0].t > 2500) nylige.shift();
+  glattBlikk = glattBlikk ? [glattBlikk[0] * 0.7 + x * 0.3, glattBlikk[1] * 0.7 + y * 0.3] : [x, y];
+  if (tilstand === 'validering') {
+    const p = $('#blikkprikk');
+    p.style.left = Math.max(0, Math.min(innerWidth, glattBlikk[0])) + 'px';
+    p.style.top = Math.max(0, Math.min(innerHeight, glattBlikk[1])) + 'px';
+  }
+});
+
+function plasserPrikk(el, x, y) { el.style.left = x + 'px'; el.style.top = y + 'px'; }
+async function samle(ms, filter) {
+  const ut = [];
+  const l = r => { if (r.ok && !r.blunk) ut.push(filter(r)); };
+  sporer.lyttere.add(l);
+  await sleep(ms);
+  sporer.lyttere.delete(l);
+  return ut;
+}
+async function visPunkt(prikk, x, y) {
+  plasserPrikk(prikk, x, y);
+  await sleep(450);
+  prikk.classList.remove('krymp'); void prikk.offsetWidth; prikk.classList.add('krymp');
+  await sleep(350);
+}
+
+async function kalibrer() {
+  tilstand = 'kalibrering'; kalAvbrutt = false;
+  visSkjerm('s-kal');
+  const info = $('#kal-info'), prikk = $('#kal-prikk');
+  info.hidden = false; prikk.hidden = true;
+  if (await ventTast([' ']) === 'avbryt' || kalAvbrutt) return 'avbrutt';
+  info.hidden = true;
+  const W = innerWidth, H = innerHeight;
+  const gx = [0.06, 0.28, 0.5, 0.72, 0.94], gy = [0.08, 0.36, 0.64, 0.92];
+  const punkter = stokk(gy.flatMap(y => gx.map(x => [Math.round(x * W), Math.round(y * H)])));
+  const X = [], Y = [], G = [];
+  prikk.style.transition = 'none'; plasserPrikk(prikk, W / 2, H / 2); prikk.hidden = false;
+  void prikk.offsetWidth; prikk.style.transition = '';
+  await sleep(700);
+  for (let i = 0; i < punkter.length; i++) {
+    if (kalAvbrutt) return 'avbrutt';
+    const [x, y] = punkter[i];
+    await visPunkt(prikk, x, y);
+    const fs = fjernAvvik(await samle(950, r => r.f));
+    prikk.classList.remove('krymp');
+    for (const f of fs) { X.push(f); Y.push([x, y]); G.push(i); }
+  }
+  if (kalAvbrutt) return 'avbrutt';
+  const gyldige = new Set(G);
+  if (gyldige.size < 14) { prikk.hidden = true; return 'feil'; }
+  modell = new Blikkmodell();
+  modell.tren(X, Y, G);
+  glattBlikk = null;
+
+  // Validering på nye punkter
+  const vp = [[0.5, 0.5], [0.15, 0.15], [0.85, 0.15], [0.15, 0.85], [0.85, 0.85]];
+  const resultat = [];
+  for (const [nx, ny] of stokk(vp.slice(1)).concat([vp[0]]).reverse()) {
+    if (kalAvbrutt) return 'avbrutt';
+    const x = Math.round(nx * W), y = Math.round(ny * H);
+    await visPunkt(prikk, x, y);
+    const p = await samle(950, r => modell.pred(r.f));
+    prikk.classList.remove('krymp');
+    if (p.length >= 4) resultat.push({ tx: x, ty: y, mx: Math.round(median(p.map(q => q[0]))), my: Math.round(median(p.map(q => q[1]))) });
+  }
+  prikk.hidden = true;
+  if (kalAvbrutt) return 'avbrutt';
+  if (resultat.length < 3) return 'feil';
+  const e = resultat.map(r => Math.hypot(r.mx - r.tx, r.my - r.ty));
+  kalInfo = {
+    W, H, punkter: gyldige.size, lambda: modell.lambda, cvFeil: Math.round(modell.cvFeil),
+    validering: {
+      snitt: Math.round(snitt(e)),
+      horisontal: Math.round(snitt(resultat.map(r => Math.abs(r.mx - r.tx)))),
+      vertikal: Math.round(snitt(resultat.map(r => Math.abs(r.my - r.ty)))),
+      punkter: resultat
+    }
+  };
+  return 'ok';
+}
+
+function visValidering() {
+  tilstand = 'validering';
+  visSkjerm('s-val');
+  const c = $('#val-lerret'), dpr = devicePixelRatio || 1;
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+  const ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  const lh = lesOppsett(innerWidth, innerHeight).lh;
+  for (const r of kalInfo.validering.punkter) {
+    ctx.strokeStyle = '#C1922F'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(r.tx, r.ty, 16, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(37,99,235,.5)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(r.tx, r.ty); ctx.lineTo(r.mx, r.my); ctx.stroke();
+    ctx.fillStyle = 'rgb(37,99,235)';
+    ctx.beginPath(); ctx.arc(r.mx, r.my, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#26312B'; ctx.font = '500 14px Jost, sans-serif';
+    ctx.fillText(`${Math.round(Math.hypot(r.mx - r.tx, r.my - r.ty))} px`, r.tx + 22, r.ty - 14);
+  }
+  const v = kalInfo.validering;
+  const rel = v.vertikal / lh;
+  $('#val-dom').textContent = rel <= 0.5 ? 'God nøyaktighet' : rel <= 0.9 ? 'Brukbar nøyaktighet' : 'Svak nøyaktighet – kalibrer gjerne på nytt';
+  $('#val-tall').textContent = `Gjennomsnittlig avvik ${v.snitt} px. Vertikalt ${v.vertikal} px, som tilsvarer ${tall(rel, 1)} linjeavstand i teksten. Horisontalt ${v.horisontal} px.`;
+}
+
+$('#knapp-kal').onclick = async () => {
+  $('#kamera-melding').hidden = true;
+  try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { /* fortsetter i vindu */ }
+  await sleep(450);
+  for (;;) {
+    const res = await kalibrer();
+    if (res === 'avbrutt') return tilbakeTilKamera('Fullskjerm ble avsluttet. Start kalibreringen på nytt.');
+    if (res === 'feil') return tilbakeTilKamera('For få gyldige målinger. Sjekk at ansiktet er godt synlig og godt belyst, og prøv igjen.');
+    visValidering();
+    const k = await ventTast([' ', 'k', 'K']);
+    if (k === 'avbryt' || kalAvbrutt) return tilbakeTilKamera('Fullskjerm ble avsluttet. Start kalibreringen på nytt.');
+    if (k === ' ') break;
+  }
+  await lesing();
+};
+$('#knapp-rekal').onclick = () => trykk('k');
+$('#knapp-les').onclick = () => trykk(' ');
+
+/* ============================================================
+   LESING
+   ============================================================ */
+let okt = null, lesAvbrutt = false, ulagret = false;
+
+async function maalDrift(mx, my) {
+  let s = nylige.filter(n => performance.now() - n.t < 600);
+  if (s.length < 6) { await sleep(500); s = nylige.filter(n => performance.now() - n.t < 900); }
+  if (s.length < 3) return { dx: 0, dy: 0, n: s.length };
+  return { dx: Math.round(mx - median(s.map(n => n.x))), dy: Math.round(my - median(s.map(n => n.y))), n: s.length };
+}
+
+async function lesing() {
+  tilstand = 'lesing'; lesAvbrutt = false; pauset = false;
+  visSkjerm('s-les');
+  await document.fonts.load('400 30px Lora').catch(() => {});
+  const opp = lesOppsett(innerWidth, innerHeight);
+  const sider = byggSider(opp, setningsliste(SEGMENTER));
+  okt = {
+    versjon: 1, id: $('#deltaker').value.trim(), dato: new Date().toISOString(), simulert: false,
+    oppsett: opp, tekst: SEGMENTER, sporsmal: SPORSMAL, kalibrering: kalInfo,
+    sider: [], prover: [], svar: []
+  };
+  const boks = $('#les-boks'), info = $('#les-info'), dp = $('#drift-prikk'), hint = $('#drift-hint');
+  stilBoks(boks, opp);
+  boks.style.visibility = 'hidden';
+  info.innerHTML = `
+    <h2>Nå skal du lese en kort avisartikkel</h2>
+    <p>Les den slik du vanligvis ville lest en artikkel i avisen – i ditt eget tempo.</p>
+    ${$('#med-sporsmal').checked ? '<p>Du får noen spørsmål om innholdet etterpå.</p>' : ''}
+    <p>Før hver side kommer en liten prikk. Se på prikken og trykk <kbd>mellomrom</kbd>. Når du er ferdig med en side, trykker du <kbd>mellomrom</kbd> igjen for å gå videre. Du kan ikke bla tilbake.</p>
+    <p class="tast">Trykk <kbd>mellomrom</kbd> for å begynne</p>`;
+  info.hidden = false;
+  if (await ventTast([' ']) === 'avbryt') return avsluttLesing();
+  info.hidden = true;
+
+  const t0 = performance.now();
+  let aktiv = -1;
+  const opptak = r => {
+    if (aktiv < 0 || pauset) return;
+    const t = Math.round(r.t - t0);
+    if (!r.ok) okt.prover.push([t, 0, 0, aktiv, 2]);
+    else if (r.blunk) okt.prover.push([t, 0, 0, aktiv, 1]);
+    else { const [x, y] = modell.pred(r.f); okt.prover.push([t, Math.round(x), Math.round(y), aktiv, 0]); }
+  };
+  sporer.lyttere.add(opptak);
+
+  for (let p = 0; p < sider.length && !lesAvbrutt; p++) {
+    fyllBoks(boks, sider[p]);
+    const { ord, linjer } = malOrd(boks);
+    const f0 = ord[0];
+    const mx = f0.x + Math.min(f0.w / 2, opp.fs * 0.6), my = f0.y + f0.h / 2;
+    plasserPrikk(dp, mx, my);
+    dp.hidden = false; hint.hidden = false;
+    let k = await ventTast([' '], 400);
+    if (k === 'avbryt') { dp.hidden = true; hint.hidden = true; break; }
+    const drift = await maalDrift(mx, my);
+    dp.hidden = true; hint.hidden = true;
+    boks.style.visibility = 'visible';
+    const side = { ord, linjer, start: Math.round(performance.now() - t0), slutt: null, drift };
+    okt.sider.push(side);
+    aktiv = p;
+    k = await ventTast([' ', 'ArrowRight', 'Enter', 'PageDown'], 1500);
+    side.slutt = Math.round(performance.now() - t0);
+    aktiv = -1;
+    boks.style.visibility = 'hidden';
+    if (k === 'avbryt') break;
+  }
+  sporer.lyttere.delete(opptak);
+  await avsluttLesing();
+}
+
+async function avsluttLesing() {
+  tilstand = 'ferdig';
+  pauset = false;
+  $('#pause-info').hidden = true;
+  sporer.stopp();
+  if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (e) { /* ignorer */ } }
+  okt.sider = okt.sider.filter(s => s.slutt != null);
+  if (!okt.sider.length) {
+    visSkjerm('s-start'); tilstand = 'start';
+    const f = $('#start-feil'); f.textContent = 'Lesingen ble avbrutt før noe ble registrert.'; f.hidden = false;
+    return;
+  }
+  ulagret = true;
+  if ($('#med-sporsmal').checked) visSporsmal();
+  else visResultat(okt);
+}
+
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement) return;
+  if (tilstand === 'kalibrering' || tilstand === 'validering') { kalAvbrutt = true; avbryt(); }
+  else if (tilstand === 'lesing') {
+    pauset = true;
+    $('#pause-tekst').textContent = 'Fullskjerm ble avsluttet. Blikksporingen er kalibrert for fullskjerm.';
+    $('#pause-info').hidden = false;
+  }
+});
+$('#knapp-fortsett').onclick = async () => {
+  try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { /* ignorer */ }
+  await sleep(450);
+  if (innerWidth !== okt.oppsett.W || innerHeight !== okt.oppsett.H) {
+    $('#pause-tekst').textContent = 'Skjermstørrelsen er endret, så lesingen kan ikke fortsette. Velg «Avslutt og vis resultat».';
+    return;
+  }
+  pauset = false;
+  $('#pause-info').hidden = true;
+  document.activeElement?.blur?.();
+};
+$('#knapp-avslutt').onclick = () => { lesAvbrutt = true; pauset = false; $('#pause-info').hidden = true; avbryt(); };
+
+/* ============================================================
+   SPØRSMÅL
+   ============================================================ */
+function visSporsmal() {
+  tilstand = 'sporsmal';
+  visSkjerm('s-sp');
+  const liste = $('#sp-liste');
+  liste.innerHTML = '';
+  okt.sporsmal.forEach((q, i) => {
+    const fs = document.createElement('fieldset');
+    fs.className = 'sp';
+    const lg = document.createElement('legend');
+    lg.textContent = `${i + 1}. ${q.q}`;
+    fs.append(lg);
+    q.alt.forEach((a, k) => {
+      const l = document.createElement('label');
+      const inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = 'sp' + i; inp.value = k;
+      l.append(inp, a);
+      fs.append(l);
+    });
+    liste.append(fs);
+  });
+}
+$('#knapp-sp').onclick = () => {
+  okt.svar = okt.sporsmal.map((q, i) => {
+    const v = document.querySelector(`input[name="sp${i}"]:checked`);
+    const valgt = v ? +v.value : null;
+    return { seg: q.seg, valgt, riktig: valgt === q.riktig };
+  });
+  visResultat(okt);
+};
+
+/* ============================================================
+   ANALYSE – glatting, fiksasjoner, linje- og ordtilordning, mål
+   ============================================================ */
+function finnFiksasjoner(ts, xs, ys, D, minDur, maksGap) {
+  const ut = [], n = ts.length;
+  const dt = median(ts.slice(1).map((t, i) => t - ts[i]).filter(d => d > 0 && d < 200)) || 33;
+  let i = 0;
+  while (i < n) {
+    let j = i, x0 = xs[i], x1 = xs[i], y0 = ys[i], y1 = ys[i];
+    while (j + 1 < n && ts[j + 1] - ts[j] <= maksGap) {
+      const a0 = Math.min(x0, xs[j + 1]), a1 = Math.max(x1, xs[j + 1]), b0 = Math.min(y0, ys[j + 1]), b1 = Math.max(y1, ys[j + 1]);
+      if ((a1 - a0) + (b1 - b0) > D) break;
+      x0 = a0; x1 = a1; y0 = b0; y1 = b1; j++;
+    }
+    if (ts[j] - ts[i] + dt >= minDur) {
+      let sx = 0, sy = 0;
+      for (let k = i; k <= j; k++) { sx += xs[k]; sy += ys[k]; }
+      ut.push({ s: ts[i], e: Math.round(ts[j] + dt), x: sx / (j - i + 1), y: sy / (j - i + 1) });
+      i = j + 1;
+    } else i++;
+  }
+  return ut;
+}
+// «Chain»-metoden (Carr mfl., 2022): fiksasjoner deles i kjeder ved store sprang, hver kjede legges på nærmeste linje
+function tilordneLinjer(fiks, side, fs, lh) {
+  const L = side.linjer;
+  const xT = fs * 8, yT = lh * 0.55;
+  let kjede = [];
+  const avslutt = () => {
+    if (!kjede.length) return;
+    const my = snitt(kjede.map(f => f.y));
+    let best = 0;
+    for (let k = 1; k < L.length; k++) if (Math.abs(L[k] - my) < Math.abs(L[best] - my)) best = k;
+    const utenfor = my < L[0] - lh * 1.2 || my > L[L.length - 1] + lh * 1.2;
+    for (const f of kjede) { f.l = utenfor ? -1 : best; f.yk = utenfor ? f.y : L[best]; }
+    kjede = [];
+  };
+  fiks.forEach((f, i) => {
+    const g = fiks[i - 1];
+    if (g && (Math.abs(f.x - g.x) > xT || Math.abs(f.y - g.y) > yT)) avslutt();
+    kjede.push(f);
+  });
+  avslutt();
+}
+function tilordneOrd(fiks, side, fs) {
+  const perLinje = side.linjer.map((_, l) => side.ord.filter(o => o.l === l));
+  for (const f of fiks) {
+    f.o = null;
+    if (f.l < 0) continue;
+    let best = null, bd = Infinity;
+    for (const o of perLinje[f.l]) {
+      const d = f.x < o.x ? o.x - f.x : f.x > o.x + o.w ? f.x - o.x - o.w : 0;
+      if (d < bd) { bd = d; best = o; }
+    }
+    if (bd <= fs * 3) f.o = best;
+  }
+}
+function analyser(okt, brukDrift) {
+  const { fs, lh } = okt.oppsett;
+  const offs = [];
+  let total = 0;
+  const sider = okt.sider.map((side, p) => {
+    offs.push(total);
+    total += side.slutt - side.start;
+    const dx = brukDrift ? side.drift.dx : 0, dy = brukDrift ? side.drift.dy : 0;
+    const pr = okt.prover.filter(r => r[3] === p && r[4] === 0 && r[0] >= side.start && r[0] <= side.slutt);
+    const ts = pr.map(r => r[0]);
+    const xs = glidende(medianFilter(pr.map(r => r[1] + dx), 5), 3);
+    const ys = glidende(medianFilter(pr.map(r => r[2] + dy), 5), 3);
+    const fiks = finnFiksasjoner(ts, xs, ys, fs * 2, 100, 150);
+    tilordneLinjer(fiks, side, fs, lh);
+    tilordneOrd(fiks, side, fs);
+    return { ts, xs, ys, fiks };
+  });
+  return { sider, offs, total, rader: beregnMal(okt, sider), kval: kvalitet(okt) };
+}
+function beregnMal(okt, sider) {
+  const fs = okt.oppsett.fs;
+  const rader = okt.tekst.map((s, i) => ({
+    i, nivaa: s.nivaa, ord: s.setninger.reduce((a, t) => a + t.trim().split(/\s+/).length, 0),
+    dwell: 0, nFiks: 0, reg: 0, gjenTid: 0, besok: new Map()
+  }));
+  for (const side of sider) {
+    let siste = null, forrigeOrd = null;
+    for (const f of side.fiks) {
+      if (!f.o) { forrigeOrd = null; continue; }
+      const dur = f.e - f.s, r = rader[f.o.s];
+      r.dwell += dur; r.nFiks++;
+      if (forrigeOrd !== f.o.n) r.besok.set(f.o.n, (r.besok.get(f.o.n) || 0) + 1);
+      if (r.besok.get(f.o.n) > 1) r.gjenTid += dur;
+      if (siste && f.o.n < siste.o.n && (f.l < siste.l || siste.x - f.x > 2 * fs)) rader[siste.o.s].reg++;
+      siste = f; forrigeOrd = f.o.n;
+    }
+  }
+  for (const r of rader) { r.ord3 = [...r.besok.values()].filter(v => v >= 3).length; delete r.besok; }
+  return rader;
+}
+function kvalitet(okt) {
+  let n = 0, blunk = 0, tapt = 0;
+  for (const r of okt.prover) {
+    const s = okt.sider[r[3]];
+    if (!s || r[0] < s.start || r[0] > s.slutt) continue;
+    n++;
+    if (r[4] === 1) blunk++;
+    if (r[4] === 2) tapt++;
+  }
+  return { n, blunk: n ? blunk / n : 0, tapt: n ? tapt / n : 0 };
+}
+
+/* ============================================================
+   AVSPILLING
+   ============================================================ */
+const avspiller = {
+  lerret: $('#lerret'), stripe: $('#stripe'),
+  okt: null, an: null, t: 0, spiller: false, fart: 1, spor: 1500,
+  modus: 'spor', visFiks: true, visNivaa: true, visVarme: false, drift: true,
+  sisteTick: 0, vedSlutt: null,
+
+  last(okt) {
+    this.okt = okt;
+    this.drift = $('#vis-drift').checked;
+    this.an = analyser(okt, this.drift);
+    this.t = 0;
+    $('#tidslinje').max = Math.max(1, Math.round(this.an.total));
+    this.tilpass();
+  },
+  reanalyser() { this.an = analyser(this.okt, this.drift); this.tegnStripe(); this.tegn(); fyllTabell(this.okt, this.an); },
+  tilpass() {
+    if (!this.okt) return;
+    const { W, H } = this.okt.oppsett, dpr = devicePixelRatio || 1;
+    const b = this.lerret.clientWidth || 1000;
+    this.lerret.width = Math.round(b * dpr);
+    this.lerret.height = Math.round(b * H / W * dpr);
+    this.stripe.width = Math.round(this.stripe.clientWidth * dpr);
+    this.stripe.height = Math.round(22 * dpr);
+    this.tegnStripe(); this.tegn();
+  },
+  finn(t) {
+    const { offs } = this.an;
+    let p = 0;
+    while (p + 1 < offs.length && t >= offs[p + 1]) p++;
+    return { p, tp: this.okt.sider[p].start + (t - offs[p]) };
+  },
+  tegnStripe() {
+    const c = this.stripe, ctx = c.getContext('2d'), w = c.width, h = c.height, { total, offs, sider } = this.an;
+    ctx.fillStyle = '#ECE8DC'; ctx.fillRect(0, 0, w, h);
+    sider.forEach((s, p) => {
+      const side = this.okt.sider[p];
+      for (const f of s.fiks) {
+        if (!f.o) continue;
+        const x0 = (offs[p] + f.s - side.start) / total * w, x1 = (offs[p] + f.e - side.start) / total * w;
+        ctx.fillStyle = NIVAA[this.okt.tekst[f.o.s].nivaa].farge;
+        ctx.fillRect(x0, 0, Math.max(1, x1 - x0), h);
+      }
+    });
+    ctx.fillStyle = '#fff';
+    for (let p = 1; p < offs.length; p++) ctx.fillRect(offs[p] / total * w - 1, 0, 2 * (devicePixelRatio || 1), h);
+  },
+  tegn() {
+    const c = this.lerret, ctx = c.getContext('2d'), okt = this.okt;
+    const { W, fs, lh } = okt.oppsett;
+    const sk = c.width / W;
+    const { p, tp } = this.finn(this.t);
+    const side = okt.sider[p], an = this.an.sider[p];
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#F6F2E7'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.setTransform(sk, 0, 0, sk, 0, 0);
+    const pad = fs * 0.14;
+
+    if (this.visNivaa) {
+      // Sammenhengende felt per linje og avsnitt
+      let start = null;
+      side.ord.forEach((o, i) => {
+        start = start || o;
+        const neste = side.ord[i + 1];
+        if (neste && neste.l === o.l && neste.s === o.s) return;
+        ctx.fillStyle = NIVAA[okt.tekst[o.s].nivaa].tint;
+        ctx.fillRect(start.x - pad, o.y - pad, o.x + o.w - start.x + 2 * pad, o.h + 2 * pad);
+        start = null;
+      });
+    }
+    if (this.visVarme) {
+      const dw = new Map();
+      for (const f of an.fiks) { if (f.s > tp) break; if (f.o) dw.set(f.o.n, (dw.get(f.o.n) || 0) + Math.min(f.e, tp) - f.s); }
+      for (const o of side.ord) {
+        const d = dw.get(o.n);
+        if (!d) continue;
+        ctx.fillStyle = `rgba(214,69,38,${0.12 + 0.6 * Math.min(1, d / 1200)})`;
+        ctx.fillRect(o.x - 2, o.y - pad, o.w + 4, o.h + 2 * pad);
+      }
+    }
+    ctx.fillStyle = '#26312B';
+    ctx.font = `${fs}px Lora, Georgia, serif`;
+    ctx.textBaseline = 'middle';
+    for (const o of side.ord) ctx.fillText(o.t, o.x, o.y + o.h / 2 + fs * 0.04);
+
+    const t0 = tp - this.spor;
+    const [r, g, b] = BLAA;
+    const synlige = an.fiks.filter(f => f.e >= t0 && f.s <= tp);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+    if (this.modus === 'spor') {
+      if (this.visFiks) for (const f of synlige) {
+        const a = Math.max(0, Math.min(1, (Math.min(f.e, tp) - t0) / this.spor));
+        const rad = 6 + Math.sqrt(Math.min(f.e, tp) - f.s) * 1.1;
+        ctx.fillStyle = `rgba(${r},${g},${b},${0.06 + 0.16 * a})`;
+        ctx.strokeStyle = `rgba(${r},${g},${b},${0.15 + 0.45 * a})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(f.x, f.y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      const i0 = nedre(an.ts, t0), i1 = nedre(an.ts, tp + 0.5);
+      for (let i = Math.max(1, i0 + 1); i < i1; i++) {
+        if (an.ts[i] - an.ts[i - 1] > 150) continue;
+        const a = (an.ts[i] - t0) / this.spor;
+        ctx.strokeStyle = `rgba(${r},${g},${b},${0.08 + 0.82 * a})`;
+        ctx.lineWidth = 2 + 6 * a;
+        ctx.beginPath(); ctx.moveTo(an.xs[i - 1], an.ys[i - 1]); ctx.lineTo(an.xs[i], an.ys[i]); ctx.stroke();
+      }
+      const h = i1 - 1;
+      if (h >= 0 && tp - an.ts[h] < 200) {
+        ctx.fillStyle = `rgba(${r},${g},${b},.9)`; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(an.xs[h], an.ys[h], 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    } else {
+      const naa = synlige.find(f => f.s <= tp && f.e >= tp);
+      if (naa?.o) {
+        ctx.fillStyle = `rgba(${r},${g},${b},.85)`;
+        ctx.fillRect(naa.o.x, naa.o.y + naa.o.h + 2, naa.o.w, 3);
+      }
+      for (let i = 1; i < synlige.length; i++) {
+        const f = synlige[i], e = synlige[i - 1];
+        const a = Math.max(0, (Math.min(f.e, tp) - t0) / this.spor);
+        ctx.strokeStyle = `rgba(${r},${g},${b},${0.1 + 0.6 * a})`;
+        ctx.lineWidth = 1.5 + 2.5 * a;
+        ctx.beginPath(); ctx.moveTo(e.x, e.yk); ctx.lineTo(f.x, f.yk); ctx.stroke();
+      }
+      for (const f of synlige) {
+        const a = Math.max(0, Math.min(1, (Math.min(f.e, tp) - t0) / this.spor));
+        const rad = 6 + Math.sqrt(Math.min(f.e, tp) - f.s) * 1.1;
+        ctx.fillStyle = f === naa ? `rgba(${r},${g},${b},.55)` : `rgba(${r},${g},${b},${0.08 + 0.25 * a})`;
+        ctx.strokeStyle = `rgba(${r},${g},${b},${0.25 + 0.6 * a})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(f.x, f.yk, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    }
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const dpr = devicePixelRatio || 1;
+    ctx.font = `500 ${13 * dpr}px Jost, sans-serif`;
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = '#5C675F';
+    ctx.textAlign = 'right';
+    ctx.fillText(`Side ${p + 1} av ${okt.sider.length}   ${tidTekst(this.t)} / ${tidTekst(this.an.total)}`, c.width - 14 * dpr, 12 * dpr);
+    ctx.textAlign = 'left';
+    this.oppdaterUI(p);
+  },
+  oppdaterUI(p) {
+    $('#tid').textContent = `${tidTekst(this.t)} / ${tidTekst(this.an.total)} · side ${p + 1}`;
+    $('#tidslinje').value = Math.round(this.t);
+    $('#stripe-hode').style.left = `calc(${this.t / this.an.total * 100}% - 1px)`;
+  },
+  spill() {
+    if (this.t >= this.an.total) this.t = 0;
+    this.spiller = true;
+    $('#knapp-spill').textContent = 'Pause';
+    this.sisteTick = performance.now();
+    requestAnimationFrame(n => this.tick(n));
+  },
+  pause() { this.spiller = false; $('#knapp-spill').textContent = 'Spill av'; },
+  tick(na) {
+    if (!this.spiller) return;
+    this.t = Math.min(this.an.total, this.t + (na - this.sisteTick) * this.fart);
+    this.sisteTick = na;
+    this.tegn();
+    if (this.t >= this.an.total) { this.pause(); this.vedSlutt?.(); return; }
+    requestAnimationFrame(n => this.tick(n));
+  },
+  hopp(t) { this.t = Math.max(0, Math.min(this.an.total, t)); this.tegn(); }
+};
+
+$('#knapp-spill').onclick = () => avspiller.spiller ? avspiller.pause() : avspiller.spill();
+$('#tidslinje').oninput = e => avspiller.hopp(+e.target.value);
+$('#modus').onchange = e => { avspiller.modus = e.target.value; avspiller.tegn(); };
+$('#fart').onchange = e => { avspiller.fart = +e.target.value; };
+$('#sporlengde').oninput = e => { avspiller.spor = +e.target.value * 1000; $('#sporlengde-ut').textContent = tall(+e.target.value, 1) + ' s'; avspiller.tegn(); };
+$('#vis-fiks').onchange = e => { avspiller.visFiks = e.target.checked; avspiller.tegn(); };
+$('#vis-nivaa').onchange = e => { avspiller.visNivaa = e.target.checked; avspiller.tegn(); };
+$('#vis-varme').onchange = e => { avspiller.visVarme = e.target.checked; avspiller.tegn(); };
+$('#vis-drift').onchange = e => { avspiller.drift = e.target.checked; avspiller.reanalyser(); };
+{
+  const ramme = $('#stripe-ramme');
+  const sok = e => { const r = ramme.getBoundingClientRect(); avspiller.hopp((e.clientX - r.left) / r.width * avspiller.an.total); };
+  ramme.addEventListener('pointerdown', e => { ramme.setPointerCapture(e.pointerId); sok(e); });
+  ramme.addEventListener('pointermove', e => { if (e.buttons) sok(e); });
+}
+addEventListener('resize', () => { if (tilstand === 'resultat') avspiller.tilpass(); });
+addEventListener('keydown', e => {
+  if (tilstand !== 'resultat' || ['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(e.target.tagName)) return;
+  if (e.key === ' ') { e.preventDefault(); $('#knapp-spill').click(); }
+  else if (e.key === 'ArrowRight') avspiller.hopp(avspiller.t + 5000);
+  else if (e.key === 'ArrowLeft') avspiller.hopp(avspiller.t - 5000);
+});
+
+function fyllTabell(okt, an) {
+  const tb = $('#res-tabell');
+  tb.innerHTML = '';
+  const medSvar = okt.svar?.length > 0;
+  const hode = ['Avsnitt', 'Nivå', 'Ord', 'Lesetid', 'Tid per ord', 'Fiksasjoner', 'Snittvarighet', 'Regresjoner', 'Gjenlesing', 'Ord lest 3+ ganger'];
+  if (medSvar) hode.push('Spørsmål');
+  const tr = document.createElement('tr');
+  for (const h of hode) { const th = document.createElement('th'); th.textContent = h; tr.append(th); }
+  const thead = document.createElement('thead'); thead.append(tr); tb.append(thead);
+  const tbody = document.createElement('tbody');
+  const pst = (a, b) => b ? tall(100 * a / b) + ' %' : '–';
+  const svarFor = i => {
+    const s = okt.svar?.find(x => x.seg === i);
+    return s ? (s.valgt == null ? 'Ikke svart' : s.riktig ? 'Riktig' : 'Feil') : '–';
+  };
+  const rad = (celler, klasse, nivaa) => {
+    const tr = document.createElement('tr');
+    if (klasse) tr.className = klasse;
+    celler.forEach((v, k) => {
+      const td = document.createElement('td');
+      if (k === 1 && nivaa) {
+        td.className = 'niv';
+        const f = document.createElement('span'); f.className = 'farge'; f.style.background = NIVAA[nivaa].farge;
+        td.append(f, NIVAA[nivaa].navn);
+      } else td.textContent = v;
+      tr.append(td);
+    });
+    tbody.append(tr);
+  };
+  for (const r of an.rader) {
+    const c = [r.i + 1, '', r.ord, tall(r.dwell / 1000, 1) + ' s', r.ord ? tall(r.dwell / r.ord) + ' ms' : '–', r.nFiks,
+      r.nFiks ? tall(r.dwell / r.nFiks) + ' ms' : '–', pst(r.reg, r.nFiks), pst(r.gjenTid, r.dwell), r.ord3];
+    if (medSvar) c.push(svarFor(r.i));
+    rad(c, '', r.nivaa);
+  }
+  const sum = k => an.rader.reduce((a, r) => a + r[k], 0);
+  const S = { ord: sum('ord'), dwell: sum('dwell'), nFiks: sum('nFiks'), reg: sum('reg'), gjenTid: sum('gjenTid'), ord3: sum('ord3') };
+  const c = ['Totalt', '', S.ord, tall(S.dwell / 1000, 1) + ' s', S.ord ? tall(S.dwell / S.ord) + ' ms' : '–', S.nFiks,
+    S.nFiks ? tall(S.dwell / S.nFiks) + ' ms' : '–', pst(S.reg, S.nFiks), pst(S.gjenTid, S.dwell), S.ord3];
+  if (medSvar) c.push(`${okt.svar.filter(s => s.riktig).length} av ${okt.svar.length} riktige`);
+  rad(c, 'sum');
+  tb.append(tbody);
+
+  const k = an.kval, kal = okt.kalibrering?.validering;
+  const deler = [];
+  if (kal) deler.push(`Kalibrering: avvik ${kal.snitt} px (vertikalt ${kal.vertikal} px ≈ ${tall(kal.vertikal / okt.oppsett.lh, 1)} linjeavstand)`);
+  deler.push(`Sporingstap ${tall(100 * k.tapt, 1)} %`, `Blunk ${tall(100 * k.blunk, 1)} %`);
+  deler.push(`Drift per side: ${okt.sider.map(s => Math.round(Math.hypot(s.drift.dx, s.drift.dy)) + ' px').join(', ')}`);
+  $('#res-kvalitet').textContent = deler.join(' · ');
+}
+
+function visResultat(o) {
+  tilstand = 'resultat';
+  visSkjerm('s-res');
+  $('#res-sim').hidden = !o.simulert;
+  const d = new Date(o.dato);
+  const meta = [];
+  if (o.id) meta.push(o.id);
+  if (!isNaN(d)) meta.push(d.toLocaleString('nb-NO', { dateStyle: 'long', timeStyle: 'short' }));
+  const total = o.sider.reduce((a, s) => a + s.slutt - s.start, 0);
+  meta.push(`Lesetid ${tidTekst(total)}`, `${o.sider.length} sider`);
+  $('#res-meta').textContent = meta.join(' · ');
+  const fk = $('#forklaring');
+  fk.innerHTML = '';
+  for (const n of Object.keys(NIVAA)) {
+    if (!o.tekst.some(s => s.nivaa === n)) continue;
+    const s = document.createElement('span'), f = document.createElement('span');
+    f.className = 'farge'; f.style.background = NIVAA[n].farge;
+    s.append(f, NIVAA[n].navn); fk.append(s);
+  }
+  const blaa = document.createElement('span'), bf = document.createElement('span');
+  bf.className = 'farge'; bf.style.background = 'rgb(37,99,235)';
+  blaa.append(bf, 'Blikk (linje = spor, sirkel = fiksasjon)');
+  fk.append(blaa);
+  document.fonts.load('400 30px Lora').catch(() => {}).then(() => {
+    avspiller.last(o);
+    fyllTabell(o, avspiller.an);
+  });
+}
+
+/* ============================================================
+   LAGRE, ÅPNE, VIDEO
+   ============================================================ */
+$('#knapp-json').onclick = () => {
+  lastNed(new Blob([JSON.stringify(avspiller.okt)], { type: 'application/json' }), filnavn(avspiller.okt, 'json'));
+  ulagret = false;
+};
+$('#knapp-ny').onclick = () => location.reload();
+addEventListener('beforeunload', e => { if (ulagret) { e.preventDefault(); e.returnValue = ''; } });
+
+let videoStopp = null;
+$('#knapp-video').onclick = async () => {
+  const knapp = $('#knapp-video');
+  if (videoStopp) { videoStopp(); return; }
+  const c = avspiller.lerret;
+  if (!window.MediaRecorder || !c.captureStream) { alert('Nettleseren støtter ikke videoopptak. Prøv Chrome, Edge eller Firefox.'); return; }
+  const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m));
+  const rec = new MediaRecorder(c.captureStream(30), mime ? { mimeType: mime, videoBitsPerSecond: 6e6 } : undefined);
+  const biter = [];
+  rec.ondataavailable = e => { if (e.data.size) biter.push(e.data); };
+  const stoppet = new Promise(r => { rec.onstop = r; });
+  avspiller.pause();
+  avspiller.hopp(0);
+  knapp.textContent = 'Stopp videoopptak';
+  rec.start(500);
+  await new Promise(r => { videoStopp = r; avspiller.vedSlutt = r; avspiller.spill(); });
+  avspiller.vedSlutt = null; videoStopp = null;
+  avspiller.pause();
+  await sleep(250);
+  rec.stop();
+  await stoppet;
+  knapp.textContent = 'Last ned video';
+  lastNed(new Blob(biter, { type: 'video/webm' }), filnavn(avspiller.okt, 'webm'));
+};
+
+$('#knapp-apne').onclick = () => $('#fil').click();
+$('#fil').onchange = async e => {
+  const fil = e.target.files[0];
+  if (!fil) return;
+  const feil = $('#start-feil');
+  try {
+    const d = JSON.parse(await fil.text());
+    if (!Array.isArray(d.sider) || !Array.isArray(d.prover) || !Array.isArray(d.tekst) || !d.oppsett || !d.sider.length) throw new Error('format');
+    for (const s of d.tekst) if (!NIVAA[s.nivaa] || !Array.isArray(s.setninger)) throw new Error('nivå');
+    for (const s of d.sider) {
+      if (!Array.isArray(s.ord) || !Array.isArray(s.linjer) || !(s.slutt > s.start)) throw new Error('side');
+      s.drift = s.drift || { dx: 0, dy: 0 };
+    }
+    feil.hidden = true;
+    visResultat(d);
+  } catch (err) {
+    feil.textContent = 'Filen kunne ikke leses som et opptak fra lesetesten.';
+    feil.hidden = false;
+  }
+  e.target.value = '';
+};
+
+/* ============================================================
+   EKSEMPEL MED SIMULERTE DATA
+   Lager et kunstig opptak for å vise hvordan avspillingen ser ut.
+   ============================================================ */
+function mulberry32(a) {
+  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+async function simuler() {
+  await document.fonts.load('400 30px Lora').catch(() => {});
+  const opp = lesOppsett(innerWidth, innerHeight);
+  const sideSetn = byggSider(opp, setningsliste(SEGMENTER));
+  const boks = document.createElement('div');
+  boks.className = 'lese-tekst'; stilBoks(boks, opp); boks.style.visibility = 'hidden';
+  document.body.append(boks);
+  const rng = mulberry32(20261127);
+  const g = () => Math.sqrt(-2 * Math.log(rng() + 1e-12)) * Math.cos(2 * Math.PI * rng());
+  const P = {
+    lett: { d: 205, skip: 0.32, reg: 0.05, maks: 3 },
+    middels: { d: 232, skip: 0.2, reg: 0.1, maks: 5 },
+    vanskelig: { d: 262, skip: 0.12, reg: 0.17, maks: 7 },
+    svaert: { d: 285, skip: 0.08, reg: 0.22, maks: 9 }
+  };
+  const prover = [], sider = [];
+  const DT = 1000 / 30;
+  let t = 0;
+  sideSetn.forEach((ss, p) => {
+    fyllBoks(boks, ss);
+    const { ord, linjer } = malOrd(boks);
+    t += 1800;
+    const drift = { dx: Math.round(g() * 14), dy: Math.round(g() * 12) };
+    const side = { ord, linjer, start: Math.round(t), slutt: 0, drift };
+    let cx = ord[0].x, cy = ord[0].y + ord[0].h / 2, nesteBlunk = t + 2500 + rng() * 3000;
+    const legg = (x, y) => prover.push([Math.round(t), Math.round(x - drift.dx + g() * 20), Math.round(y - drift.dy + g() * 16), p, 0]);
+    const fikser = (x, y, dur) => {
+      const slutt = t + dur;
+      while (t < slutt) {
+        if (t > nesteBlunk) {
+          for (let k = 0; k < 5; k++) { prover.push([Math.round(t), 0, 0, p, 1]); t += DT; }
+          nesteBlunk = t + 2500 + rng() * 3500;
+          continue;
+        }
+        legg(x, y); t += DT;
+      }
+      cx = x; cy = y;
+    };
+    let i = 0, sperre = 0;
+    while (i < ord.length) {
+      const o = ord[i], par = P[SEGMENTER[o.s].nivaa];
+      if (i > 0 && o.t.length <= 3 && rng() < par.skip) { i++; sperre--; continue; }
+      const x = o.x + o.w * (0.3 + 0.3 * rng()), y = o.y + o.h / 2;
+      legg((cx + x) / 2, (cy + y) / 2); t += DT;
+      fikser(x, y, par.d * Math.exp(g() * 0.3) * (1 + Math.min(o.t.length, 14) / 40));
+      if (sperre <= 0 && i > 3 && rng() < par.reg) {
+        const tilbake = 1 + Math.floor(rng() * par.maks);
+        i = Math.max(0, i - tilbake); sperre = tilbake + 3;
+        continue;
+      }
+      i++; sperre--;
+    }
+    side.slutt = Math.round(t);
+    sider.push(side);
+  });
+  boks.remove();
+  return {
+    versjon: 1, id: 'Eksempel', dato: new Date().toISOString(), simulert: true,
+    oppsett: opp, tekst: SEGMENTER, sporsmal: SPORSMAL,
+    kalibrering: { punkter: 20, validering: { snitt: 58, horisontal: 44, vertikal: 31, punkter: [] } },
+    sider, prover,
+    svar: SPORSMAL.map((q, i) => { const valgt = i === 4 ? (q.riktig + 1) % q.alt.length : q.riktig; return { seg: q.seg, valgt, riktig: valgt === q.riktig }; })
+  };
+}
+$('#knapp-demo').onclick = async () => visResultat(await simuler());
+</script>
+
+</body>
+</html>
