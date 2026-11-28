@@ -12,6 +12,13 @@
      tekst leses, og viser etterpå en avspilling av blikksporet.
      Alt kjøres lokalt i nettleseren – ingen video lagres eller sendes.
 
+     INNSENDING: Resultatet og en rapport (med bilde av blikksporet og
+     mønsteranalyse) krypteres med behandlerens offentlige nøkkel og
+     sendes til /adhd/api.php – samme kanal som ADHD-portalen. Det åpnes
+     i /adhd/behandler.php. Last ned filen der og åpne den på denne
+     siden («Åpne lagret opptak») for å se rapporten og avspillingen.
+     Klienten trenger tilgangskoden fra behandleren for å sende.
+
      ✏️ REDIGER TEKSTEN: Se "TEKST" i skriptet nederst (SEGMENTER).
         Hvert avsnitt har et nivå: 'lett', 'middels', 'vanskelig'
         eller 'svaert'. Spørsmålene ligger rett under (SPORSMAL).
@@ -21,10 +28,38 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css">
+<link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;600&family=Spectral:wght@300;400&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.png" type="image/png">
 
 <style>
+  /* Selvstendig stil i samme uttrykk som nettsiden (Spectral/Karla og samme farger) */
+  :root{
+    --skog:#1E3529; --mose:#475E57; --salvie:#9FB39B; --lys:#E3E8DA; --papir:#F4EFE4;
+    --sennep:#C8932E; --rust:#B0582F; --blekk:#222A25; --dempet:#56625A;
+    --furuskog:var(--skog); --gran:var(--skog); --krem:var(--papir); --salvie-lys:var(--lys); --tekst:var(--blekk);
+    --skrift-overskrift:"Karla", system-ui, sans-serif;
+  }
+  *,*::before,*::after{ box-sizing:border-box; }
+  *{ margin:0; padding:0; }
+  body{ font-family:"Karla", system-ui, sans-serif; font-size:1.06rem; line-height:1.7; color:var(--blekk); background:var(--papir); -webkit-font-smoothing:antialiased; }
+  h1,h2,h3,h4{ font-family:"Spectral", Georgia, serif; font-weight:400; color:var(--skog); line-height:1.2; }
+  h1{ font-weight:300; }
+  a{ color:var(--mose); }
+  :focus-visible{ outline:2px solid var(--sennep); outline-offset:3px; }
+  @media (prefers-reduced-motion:reduce){ *{ transition:none !important; } }
+  header.topp{ background:var(--papir); border-bottom:1px solid rgba(34,42,37,.12); }
+  header.topp .ramme{ max-width:1280px; margin:0 auto; padding:1rem 24px; display:flex; align-items:center; gap:1rem; }
+  header.topp .logo{ display:block; line-height:0; }
+  header.topp .logo img{ height:48px; width:auto; }
+  header.topp .s{ color:var(--dempet); font-size:.95rem; }
+  .merke{ font-size:.8rem; letter-spacing:.2em; text-transform:uppercase; color:var(--sennep); display:block; margin-bottom:.8rem; font-weight:600; }
+  .knapp{ display:inline-block; font-family:"Karla", sans-serif; font-weight:500; font-size:1rem; text-decoration:none; padding:.85rem 1.6rem; border:1.5px solid var(--skog); background:var(--skog); color:var(--papir); border-radius:2px; transition:background .15s, color .15s; }
+  .knapp:hover{ background:transparent; color:var(--skog); }
+  .knapp--omriss{ background:transparent; color:var(--skog); }
+  .knapp--omriss:hover{ background:var(--skog); color:var(--papir); }
+  details{ border-top:1px solid rgba(34,42,37,.18); border-bottom:1px solid rgba(34,42,37,.18); }
+  summary{ cursor:pointer; padding:1rem 0; font-family:"Spectral", Georgia, serif; font-size:1.2rem; color:var(--skog); }
+
   body.flate-aktiv{ overflow:hidden; }
   .skjerm[hidden]{ display:none !important; }
 
@@ -129,17 +164,58 @@
   .kvalitet{ margin-top:1rem; font-family:var(--skrift-overskrift); font-size:.9rem; color:#4A564E; }
   .res-knapper{ display:flex; gap:.7rem; flex-wrap:wrap; }
 
+  .send-boks{ margin:0 0 1.4rem; padding:1rem 1.4rem; font-family:var(--skrift-overskrift); }
+  .send-boks.ok{ background:#DCE8D8; }
+  .send-boks.feil-b{ background:#F3E1D8; }
+  .send-boks p{ margin:0; }
+  .send-boks input{ padding:.55rem .8rem; border:1px solid var(--salvie); border-radius:10px; font:inherit; background:#fff; min-width:14rem; }
+  .send-boks .rad{ margin-top:.8rem; }
+
   @media (max-width: 860px){
     .kamera-rad{ grid-template-columns:1fr; }
     .kontroller{ flex-wrap:wrap; }
   }
+  @media print{
+    header, video, .skjerm:not(#s-res), #s-res > :not(#rapport), #rapport .ikke-utskrift{ display:none !important; }
+    body{ background:#fff; }
+    .innhold{ padding:0; max-width:none; }
+    .rapport{ box-shadow:none; padding:0; }
+  }
+</style>
+<style id="rapport-stil">
+  .rapport{ background:#fff; border-radius:18px; padding:1.6rem 1.8rem; box-shadow:0 6px 30px rgba(29,47,38,.08); margin-bottom:2.4rem; }
+  .rapport h2{ font-size:1.55rem; margin:0 0 .3rem; }
+  .rapport h3{ font-size:1.12rem; margin:1.8rem 0 .6rem; }
+  .rapport .dempet{ color:#5C675F; }
+  .rapport .liten{ font-size:.88rem; }
+  .rapport-samlet{ border-left:6px solid #A9BCA4; border-radius:12px; padding:1rem 1.3rem; background:#F6F2E7; margin-top:1.2rem; }
+  .rapport-samlet.lav{ border-color:#5E8F5A; }
+  .rapport-samlet.moderat{ border-color:#C1922F; }
+  .rapport-samlet.hoy{ border-color:#B4562E; }
+  .rapport-samlet p{ margin:.5rem 0 0; }
+  .rapport-grad{ display:flex; gap:.8rem; align-items:baseline; flex-wrap:wrap; font-family:"Karla", Arial, sans-serif; }
+  .rapport-grad span{ color:#5C675F; font-size:.9rem; letter-spacing:.06em; text-transform:uppercase; }
+  .rapport-grad b{ font-size:1.3rem; font-weight:600; color:#2F4A3A; }
+  .rapport table{ width:100%; border-collapse:collapse; font-family:"Karla", Arial, sans-serif; font-size:.9rem; }
+  .rapport th{ text-align:left; font-weight:500; color:#2F4A3A; padding:.5rem .45rem; border-bottom:2px solid #A9BCA4; font-size:.82rem; }
+  .rapport td{ padding:.55rem .45rem; border-bottom:1px solid #DCE4D6; vertical-align:top; font-variant-numeric:tabular-nums; }
+  .rapport td.forkl{ color:#4A564E; font-size:.86rem; line-height:1.45; }
+  .vurd{ display:inline-block; padding:.12rem .6rem; border-radius:999px; font-size:.78rem; font-weight:600; white-space:nowrap; }
+  .vurd.avvik{ background:#F3DED5; color:#8E3A1C; }
+  .vurd.typisk{ background:#DCE8D8; color:#2F5A2B; }
+  .vurd.merk{ background:#F4E6C8; color:#7A5714; }
+  .vurd.usikker{ background:#E8E6E0; color:#5C675F; }
+  .rapport-bilde{ width:100%; display:block; border-radius:8px; border:1px solid #E3DED0; }
+  .rapport-metode{ margin-top:1.6rem; line-height:1.5; }
+  .rapport .tabell-ramme{ overflow-x:auto; }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="meny">
-    <a href="index.html" class="logo">Psykolog <span>Selstø</span></a>
+<header class="topp">
+  <div class="ramme">
+    <a href="/" class="logo"><img src="/bilder/logo.png" alt="Psykolog Selstø"></a>
+    <span class="s">Lesetest med blikksporing</span>
   </div>
 </header>
 
@@ -157,12 +233,16 @@
       <li><strong>Lesing</strong> – les artikkelen i ditt eget tempo, over noen få sider (3–4 minutter).</li>
       <li><strong>Avspilling</strong> – blikksporet vises over teksten.</li>
     </ol>
-    <p class="liten dempet" style="margin-top:.8rem">All bildebehandling skjer lokalt i nettleseren. Ingen video lagres eller sendes noe sted. Bare blikkpunktene tas vare på, og bare hvis du selv laster ned filen.</p>
+    <p class="liten dempet" style="margin-top:.8rem">All bildebehandling skjer lokalt i nettleseren. Ingen video lagres eller sendes noe sted. Bare blikkpunktene tas vare på. <span id="send-info" hidden>Med kode fra behandleren sendes de kryptert til behandleren når testen er ferdig, og bare behandleren kan åpne dem.</span></p>
   </div>
 
   <div class="felt">
     <label for="deltaker">Navn eller ID (valgfritt)</label>
     <input id="deltaker" type="text" autocomplete="off" placeholder="F.eks. initialer eller saksnummer">
+  </div>
+  <div class="felt" id="felt-kode" hidden>
+    <label for="kode">Kode fra behandleren</label>
+    <input id="kode" type="text" autocomplete="off" placeholder="Koden du har fått av behandleren din">
   </div>
   <label class="avkryss"><input type="checkbox" id="med-sporsmal" checked> Still forståelsesspørsmål etter lesingen</label>
 
@@ -273,6 +353,22 @@
       <button class="knapp knapp--liten knapp--omriss" id="knapp-ny">Ny test</button>
     </div>
   </div>
+
+  <div class="boks send-boks" id="send-boks" hidden>
+    <p id="send-tekst"></p>
+    <div class="rad" id="send-kontroller" hidden>
+      <input id="send-kode" type="text" autocomplete="off" placeholder="Kode fra behandleren">
+      <button class="knapp knapp--liten" id="knapp-send">Send til behandleren</button>
+    </div>
+  </div>
+
+  <section id="rapport" class="rapport" hidden>
+    <div class="rad ikke-utskrift" style="margin:0 0 1rem; justify-content:flex-end">
+      <button class="knapp knapp--liten knapp--omriss" id="knapp-skriv">Skriv ut / lagre som PDF</button>
+      <button class="knapp knapp--liten knapp--omriss" id="knapp-rapport">Last ned rapport (.html)</button>
+    </div>
+    <div id="rapport-innhold"></div>
+  </section>
 
   <div class="avspiller">
     <canvas id="lerret"></canvas>
@@ -403,6 +499,8 @@ const NIVAA = {
 const MP_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
 const MODELL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 const BLAA = [37, 99, 235];
+// Samme mottak som ADHD-portalen (psykologselsto.no/adhd). Bare behandleren kan åpne innsendingene.
+const API = '/adhd/api.php';
 
 /* ============================================================
    HJELPEFUNKSJONER
@@ -442,6 +540,7 @@ function filnavn(okt, ending) {
   const p = n => String(n).padStart(2, '0');
   return `lesetest_${id}_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.${ending}`;
 }
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Første indeks i sortert liste der verdien er >= v
 function nedre(a, v) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < v) lo = m + 1; else hi = m; } return lo; }
 
@@ -472,6 +571,47 @@ function ventTast(taster, minMs = 0) {
 }
 const avbryt = () => dispatchEvent(new Event('lesetest-avbryt'));
 const trykk = key => dispatchEvent(new KeyboardEvent('keydown', { key }));
+
+/* ============================================================
+   INNSENDING TIL BEHANDLEREN
+   Samme protokoll som ADHD-portalen: innholdet krypteres i nettleseren
+   med behandlerens offentlige nøkkel (ECDH P-256 → AES-GCM).
+   ============================================================ */
+const NETT = { tilgjengelig: false, kodeKreves: false, nokkel: null };
+let sendeKode = null;
+const TE = new TextEncoder();
+function tilB64(buf) {
+  const b = new Uint8Array(buf);
+  let s = '';
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+async function krypterTilBehandler(obj, jwk) {
+  const pub = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const eph = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'ECDH', public: pub }, eph.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, TE.encode(JSON.stringify(obj)));
+  const epk = await crypto.subtle.exportKey('jwk', eph.publicKey);
+  return { v: 1, alg: 'ECDH-P256+AES-GCM', epk: { kty: epk.kty, crv: epk.crv, x: epk.x, y: epk.y }, iv: tilB64(iv), ct: tilB64(ct) };
+}
+async function api(handling, data, tilgang) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ handling, tilgang: tilgang || '' }, data || {})) });
+  let j = null;
+  try { j = await r.json(); } catch (e) { /* tomt svar */ }
+  if (!r.ok || !j || !j.ok) { const e = new Error((j && j.feil) || 'Fikk ikke kontakt med serveren.'); e.status = r.status; throw e; }
+  return j;
+}
+async function oppstartNett() {
+  try {
+    const r = await fetch(API + '?handling=status', { cache: 'no-store' });
+    const j = await r.json();
+    if (j && j.ok && j.nokkel) { NETT.tilgjengelig = true; NETT.kodeKreves = !!j.kodeKreves; NETT.nokkel = j.nokkel; }
+  } catch (e) { /* uten server: bare lokal bruk */ }
+  $('#felt-kode').hidden = !(NETT.tilgjengelig && NETT.kodeKreves);
+  $('#send-info').hidden = !NETT.tilgjengelig;
+}
+oppstartNett();
 
 /* ============================================================
    ANSIKTS- OG ØYESPORING (MediaPipe Face Landmarker)
@@ -823,6 +963,18 @@ function oppdaterKameraStatus() {
 $('#knapp-start').onclick = async () => {
   const feil = $('#start-feil');
   feil.hidden = true;
+  if (NETT.tilgjengelig) {
+    const kode = $('#kode').value.trim();
+    if (!NETT.kodeKreves) sendeKode = '';
+    else if (!kode) sendeKode = null;
+    else {
+      try { await api('sjekk', {}, kode); sendeKode = kode; }
+      catch (e) {
+        if (e.status === 403) { feil.textContent = 'Koden er ikke riktig. Sjekk koden du har fått av behandleren din.'; feil.hidden = false; return; }
+        sendeKode = kode;
+      }
+    }
+  }
   if (!navigator.mediaDevices?.getUserMedia) {
     feil.textContent = 'Nettleseren gir ikke tilgang til kamera her. Åpne siden via https (eller localhost) i Chrome, Edge eller Firefox.';
     feil.hidden = false; return;
@@ -962,7 +1114,7 @@ function visValidering() {
     ctx.beginPath(); ctx.moveTo(r.tx, r.ty); ctx.lineTo(r.mx, r.my); ctx.stroke();
     ctx.fillStyle = 'rgb(37,99,235)';
     ctx.beginPath(); ctx.arc(r.mx, r.my, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#26312B'; ctx.font = '500 14px Jost, sans-serif';
+    ctx.fillStyle = '#26312B'; ctx.font = '500 14px Karla, sans-serif';
     ctx.fillText(`${Math.round(Math.hypot(r.mx - r.tx, r.my - r.ty))} px`, r.tx + 22, r.ty - 14);
   }
   const v = kalInfo.validering;
@@ -1075,7 +1227,7 @@ async function avsluttLesing() {
   }
   ulagret = true;
   if ($('#med-sporsmal').checked) visSporsmal();
-  else visResultat(okt);
+  else visResultat(okt, { ny: true });
 }
 
 document.addEventListener('fullscreenchange', () => {
@@ -1130,7 +1282,7 @@ $('#knapp-sp').onclick = () => {
     const valgt = v ? +v.value : null;
     return { seg: q.seg, valgt, riktig: valgt === q.riktig };
   });
-  visResultat(okt);
+  visResultat(okt, { ny: true });
 };
 
 /* ============================================================
@@ -1205,26 +1357,35 @@ function analyser(okt, brukDrift) {
     const fiks = finnFiksasjoner(ts, xs, ys, fs * 2, 100, 150);
     tilordneLinjer(fiks, side, fs, lh);
     tilordneOrd(fiks, side, fs);
+    markerRegresjoner(fiks, fs);
     return { ts, xs, ys, fiks };
   });
   return { sider, offs, total, rader: beregnMal(okt, sider), kval: kvalitet(okt) };
 }
+// Regresjon: blikket hopper tilbake til et tidligere ord (til en tidligere linje, eller mer enn to tegnbredder bakover)
+function markerRegresjoner(fiks, fs) {
+  let siste = null;
+  for (const f of fiks) {
+    if (!f.o) continue;
+    if (siste && f.o.n < siste.o.n && (f.l < siste.l || siste.x - f.x > 2 * fs)) { f.reg = true; f.fra = siste; }
+    siste = f;
+  }
+}
 function beregnMal(okt, sider) {
-  const fs = okt.oppsett.fs;
   const rader = okt.tekst.map((s, i) => ({
     i, nivaa: s.nivaa, ord: s.setninger.reduce((a, t) => a + t.trim().split(/\s+/).length, 0),
     dwell: 0, nFiks: 0, reg: 0, gjenTid: 0, besok: new Map()
   }));
   for (const side of sider) {
-    let siste = null, forrigeOrd = null;
+    let forrigeOrd = null;
     for (const f of side.fiks) {
       if (!f.o) { forrigeOrd = null; continue; }
       const dur = f.e - f.s, r = rader[f.o.s];
       r.dwell += dur; r.nFiks++;
       if (forrigeOrd !== f.o.n) r.besok.set(f.o.n, (r.besok.get(f.o.n) || 0) + 1);
       if (r.besok.get(f.o.n) > 1) r.gjenTid += dur;
-      if (siste && f.o.n < siste.o.n && (f.l < siste.l || siste.x - f.x > 2 * fs)) rader[siste.o.s].reg++;
-      siste = f; forrigeOrd = f.o.n;
+      if (f.reg) rader[f.fra.o.s].reg++;
+      forrigeOrd = f.o.n;
     }
   }
   for (const r of rader) { r.ord3 = [...r.besok.values()].filter(v => v >= 3).length; delete r.besok; }
@@ -1245,6 +1406,27 @@ function kvalitet(okt) {
 /* ============================================================
    AVSPILLING
    ============================================================ */
+// Bakgrunnsfarge for vanskegrad: sammenhengende felt per linje og avsnitt
+function tegnNivaa(ctx, okt, side) {
+  const pad = okt.oppsett.fs * 0.14;
+  let start = null;
+  side.ord.forEach((o, i) => {
+    start = start || o;
+    const neste = side.ord[i + 1];
+    if (neste && neste.l === o.l && neste.s === o.s) return;
+    ctx.fillStyle = NIVAA[okt.tekst[o.s].nivaa].tint;
+    ctx.fillRect(start.x - pad, o.y - pad, o.x + o.w - start.x + 2 * pad, o.h + 2 * pad);
+    start = null;
+  });
+}
+function tegnOrd(ctx, okt, side) {
+  const fs = okt.oppsett.fs;
+  ctx.fillStyle = '#26312B';
+  ctx.font = `${fs}px Lora, Georgia, serif`;
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  for (const o of side.ord) ctx.fillText(o.t, o.x, o.y + o.h / 2 + fs * 0.04);
+}
 const avspiller = {
   lerret: $('#lerret'), stripe: $('#stripe'),
   okt: null, an: null, t: 0, spiller: false, fart: 1, spor: 1500,
@@ -1259,7 +1441,11 @@ const avspiller = {
     $('#tidslinje').max = Math.max(1, Math.round(this.an.total));
     this.tilpass();
   },
-  reanalyser() { this.an = analyser(this.okt, this.drift); this.tegnStripe(); this.tegn(); fyllTabell(this.okt, this.an); },
+  reanalyser() {
+    this.an = analyser(this.okt, this.drift);
+    this.tegnStripe(); this.tegn(); fyllTabell(this.okt, this.an);
+    if (!$('#rapport').hidden) visRapport(this.okt, this.an);
+  },
   tilpass() {
     if (!this.okt) return;
     const { W, H } = this.okt.oppsett, dpr = devicePixelRatio || 1;
@@ -1302,18 +1488,7 @@ const avspiller = {
     ctx.setTransform(sk, 0, 0, sk, 0, 0);
     const pad = fs * 0.14;
 
-    if (this.visNivaa) {
-      // Sammenhengende felt per linje og avsnitt
-      let start = null;
-      side.ord.forEach((o, i) => {
-        start = start || o;
-        const neste = side.ord[i + 1];
-        if (neste && neste.l === o.l && neste.s === o.s) return;
-        ctx.fillStyle = NIVAA[okt.tekst[o.s].nivaa].tint;
-        ctx.fillRect(start.x - pad, o.y - pad, o.x + o.w - start.x + 2 * pad, o.h + 2 * pad);
-        start = null;
-      });
-    }
+    if (this.visNivaa) tegnNivaa(ctx, okt, side);
     if (this.visVarme) {
       const dw = new Map();
       for (const f of an.fiks) { if (f.s > tp) break; if (f.o) dw.set(f.o.n, (dw.get(f.o.n) || 0) + Math.min(f.e, tp) - f.s); }
@@ -1324,10 +1499,7 @@ const avspiller = {
         ctx.fillRect(o.x - 2, o.y - pad, o.w + 4, o.h + 2 * pad);
       }
     }
-    ctx.fillStyle = '#26312B';
-    ctx.font = `${fs}px Lora, Georgia, serif`;
-    ctx.textBaseline = 'middle';
-    for (const o of side.ord) ctx.fillText(o.t, o.x, o.y + o.h / 2 + fs * 0.04);
+    tegnOrd(ctx, okt, side);
 
     const t0 = tp - this.spor;
     const [r, g, b] = BLAA;
@@ -1381,7 +1553,7 @@ const avspiller = {
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const dpr = devicePixelRatio || 1;
-    ctx.font = `500 ${13 * dpr}px Jost, sans-serif`;
+    ctx.font = `500 ${13 * dpr}px Karla, sans-serif`;
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#5C675F';
     ctx.textAlign = 'right';
@@ -1487,7 +1659,8 @@ function fyllTabell(okt, an) {
   $('#res-kvalitet').textContent = deler.join(' · ');
 }
 
-function visResultat(o) {
+// ny: en test som nettopp er tatt (sendes automatisk). rapport: vis rapporten (behandlervisning).
+function visResultat(o, { ny = false, rapport = false } = {}) {
   tilstand = 'resultat';
   visSkjerm('s-res');
   $('#res-sim').hidden = !o.simulert;
@@ -1510,11 +1683,349 @@ function visResultat(o) {
   bf.className = 'farge'; bf.style.background = 'rgb(37,99,235)';
   blaa.append(bf, 'Blikk (linje = spor, sirkel = fiksasjon)');
   fk.append(blaa);
+  $('#rapport').hidden = !rapport;
   document.fonts.load('400 30px Lora').catch(() => {}).then(() => {
     avspiller.last(o);
     fyllTabell(o, avspiller.an);
+    if (rapport) visRapport(o, avspiller.an);
+    oppdaterSendeboks(o, ny);
   });
 }
+
+/* ============================================================
+   RAPPORT – mønsteranalyse og bilde av alle blikksporene
+   Indikatorene bygger på lesemønstre beskrevet i forskning.
+   ✏️ Grenseverdiene står i tolk() og kan justeres.
+   ============================================================ */
+const TALLORD = ['ingen', 'én', 'to', 'tre', 'fire', 'fem', 'seks', 'sju', 'åtte'];
+const stor = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Variasjon i lesetempo (ms per tegn) mellom linjer innenfor samme vanskegrad
+function linjeVariasjon(okt, an) {
+  const grupper = {};
+  okt.sider.forEach((side, p) => {
+    const biter = new Map();
+    for (const o of side.ord) {
+      const k = o.l + ':' + o.s;
+      if (!biter.has(k)) biter.set(k, { tegn: 0, tid: 0, nivaa: okt.tekst[o.s].nivaa });
+      biter.get(k).tegn += o.t.length;
+    }
+    for (const f of an.sider[p].fiks) if (f.o) { const b = biter.get(f.o.l + ':' + f.o.s); if (b) b.tid += f.e - f.s; }
+    for (const b of biter.values()) if (b.tegn >= 25 && b.tid > 0) (grupper[b.nivaa] = grupper[b.nivaa] || []).push(b.tid / b.tegn);
+  });
+  let sum = 0, n = 0;
+  for (const v of Object.values(grupper)) {
+    if (v.length < 3) continue;
+    const m = snitt(v), sd = Math.sqrt(snitt(v.map(x => (x - m) ** 2)));
+    sum += sd / m * v.length; n += v.length;
+  }
+  return n ? sum / n : NaN;
+}
+
+function tolk(okt, an) {
+  const R = an.rader, lh = okt.oppsett.lh;
+  const kal = okt.kalibrering?.validering;
+  const totalTid = okt.sider.reduce((a, s) => a + s.slutt - s.start, 0);
+  const totalOrd = R.reduce((a, r) => a + r.ord, 0);
+  const kvalitet = !kal ? 'ukjent'
+    : kal.vertikal <= 0.5 * lh && an.kval.tapt < 0.05 ? 'god'
+    : kal.vertikal <= 0.9 * lh && an.kval.tapt < 0.15 ? 'brukbar' : 'svak';
+  const blikkOk = kvalitet !== 'svak';
+  const tpo = r => r && r.ord && r.nFiks ? r.dwell / r.ord : NaN;
+  const gjen = r => r && r.dwell ? r.gjenTid / r.dwell : NaN;
+  const lett = R.filter(r => r.nivaa === 'lett');
+  const vansk = R.filter(r => r.nivaa === 'vanskelig' || r.nivaa === 'svaert');
+  const svar = i => okt.svar?.find(s => s.seg === i);
+  const feilPaa = rs => rs.filter(r => svar(r.i) && !svar(r.i).riktig).length;
+  const ind = [];
+  const legg = (navn, verdi, vurdering, tekst) => ind.push({ navn, verdi, vurdering, tekst });
+  const USIKKER = 'Blikkdataene er for unøyaktige til å vurdere dette (se datakvalitet).';
+
+  // 1. Lesehastighet – uavhengig av blikkposisjon
+  const opm = totalOrd / (totalTid / 60000);
+  const vOpm = `${tall(opm)} ord/min`;
+  if (opm < 175) legg('Lesehastighet', vOpm, 'avvik', 'Langsommere enn de fleste voksne (175–300 ord/min for sakprosa, snitt 238; Brysbaert, 2019). Lengre lesetid er funnet hos voksne med ADHD (Stern mfl., 2024).');
+  else if (opm > 400) legg('Lesehastighet', vOpm, 'merk', 'Svært rask lesing. Sammen med svak forståelse kan det tyde på skumlesing.');
+  else legg('Lesehastighet', vOpm, 'typisk', 'Innenfor vanlig område for voksne (175–300 ord/min for sakprosa; Brysbaert, 2019).');
+
+  // 2. Leseforståelse – uavhengig av blikkposisjon
+  if (okt.svar?.length) {
+    const riktige = okt.svar.filter(s => s.riktig).length, lf = feilPaa(lett), vf = feilPaa(vansk);
+    const v = `${riktige} av ${okt.svar.length} riktige`;
+    if (lf) legg('Leseforståelse', v, 'avvik', `Feil på ${lf} av ${lett.length} spørsmål om de lette avsnittene. Når enkel tekst ikke fanges opp, peker det mot at oppmerksomheten var et annet sted under lesingen. Tankevandring under lesing er knyttet til ADHD-symptomer (Franklin mfl., 2014).`);
+    else if (vf) legg('Leseforståelse', v, 'merk', 'Alle spørsmål om lett tekst riktige, men feil på vanskelig tekst. Det henger først og fremst sammen med tekstens vanskegrad.');
+    else legg('Leseforståelse', v, 'typisk', 'God forståelse av både lett og vanskelig tekst.');
+  } else legg('Leseforståelse', '–', 'ikke vurdert', 'Forståelsesspørsmålene var slått av.');
+
+  // 3. Utholdenhet – samme (lette) vanskegrad i starten og på slutten
+  const a = lett[0], b = lett[lett.length - 1];
+  if (!blikkOk) legg('Utholdenhet gjennom teksten', '–', 'usikker', USIKKER);
+  else if (lett.length < 2 || !Number.isFinite(tpo(a)) || !Number.isFinite(tpo(b))) legg('Utholdenhet gjennom teksten', '–', 'ikke vurdert', 'For lite data fra de lette avsnittene.');
+  else {
+    const ratio = tpo(b) / tpo(a), dg = gjen(b) - gjen(a);
+    const v = `${tall(tpo(a))} → ${tall(tpo(b))} ms per ord · gjenlesing ${tall(gjen(a) * 100)} → ${tall(gjen(b) * 100)} %`;
+    const sisteFeil = svar(b.i) && !svar(b.i).riktig;
+    if (ratio > 1.35 || dg > 0.15) legg('Utholdenhet gjennom teksten', v, 'avvik', 'Det lette avsnittet på slutten ble lest langsommere eller med mer gjenlesing enn det lette avsnittet i starten, selv om teksten var like enkel. Det tyder på at oppmerksomheten falt utover i oppgaven.');
+    else if (ratio < 0.6 && sisteFeil) legg('Utholdenhet gjennom teksten', v, 'avvik', 'Det siste lette avsnittet ble lest svært raskt, og innholdet ble ikke fanget opp – som når man leser uten å følge med.');
+    else legg('Utholdenhet gjennom teksten', v, 'typisk', 'Jevn lesing av lett tekst i starten og på slutten. Ingen tegn til at oppmerksomheten falt utover.');
+  }
+
+  // 4. Respons på vanskegrad
+  const ratioV = snitt(vansk.map(tpo).filter(Number.isFinite)) / snitt(lett.map(tpo).filter(Number.isFinite));
+  if (!blikkOk) legg('Respons på vanskegrad', '–', 'usikker', USIKKER);
+  else if (!Number.isFinite(ratioV)) legg('Respons på vanskegrad', '–', 'ikke vurdert', 'For lite data.');
+  else {
+    const v = `${tall(ratioV, 1)} × så lang tid per ord i vanskelig tekst`;
+    const vf = okt.svar?.length ? feilPaa(vansk) : 0;
+    if (ratioV < 1.15 && vf) legg('Respons på vanskegrad', v, 'avvik', 'Lesetempoet endret seg lite da teksten ble vanskelig, samtidig som innholdet i den vanskelige teksten ikke ble fanget opp. Øynene beveger seg da over teksten uten at den bearbeides – et kjent mønster ved «tankeløs» lesing (Reichle mfl., 2010; Steindorf & Rummel, 2020).');
+    else if (ratioV > 3) legg('Respons på vanskegrad', v, 'avvik', 'Uvanlig stor nedbremsing i vanskelig tekst. Tankevandring øker med tekstens vanskegrad (Kahmann mfl., 2022), og voksne med ADHD bruker mer tid på gjenlesing enn andre (Yeari mfl., 2019).');
+    else legg('Respons på vanskegrad', v, 'typisk', 'Lesingen bremset ned i vanskelig tekst, slik det er forventet.');
+  }
+
+  // 5. Gjenlesing
+  const per100 = R.reduce((s, r) => s + r.ord3, 0) / totalOrd * 100;
+  const andel = R.reduce((s, r) => s + r.gjenTid, 0) / Math.max(1, R.reduce((s, r) => s + r.dwell, 0));
+  if (!blikkOk) legg('Gjenlesing', '–', 'usikker', USIKKER);
+  else {
+    const v = `${tall(per100, 1)} av 100 ord lest 3+ ganger · ${tall(andel * 100)} % av lesetiden`;
+    if (per100 > 8) legg('Gjenlesing', v, 'avvik', 'Mange ord ble lest tre ganger eller mer. Hyppig gjenlesing av de samme ordene er et av de tydeligste øyebevegelsestrekkene ved uoppmerksom lesing hos voksne med ADHD (Stern mfl., 2024).');
+    else legg('Gjenlesing', v, 'typisk', 'Gjenlesing på et vanlig nivå.');
+  }
+
+  // 6. Variasjon i lesetempo
+  const cv = linjeVariasjon(okt, an);
+  if (!blikkOk) legg('Variasjon i lesetempo', '–', 'usikker', USIKKER);
+  else if (!Number.isFinite(cv)) legg('Variasjon i lesetempo', '–', 'ikke vurdert', 'For lite data.');
+  else {
+    const v = `Variasjonskoeffisient ${tall(cv, 2)}`;
+    if (cv > 0.55) legg('Variasjon i lesetempo', v, 'avvik', 'Ujevnt lesetempo fra linje til linje innenfor samme vanskegrad. Økt variasjon i responstid er et av de mest gjennomgående funnene ved ADHD, også hos voksne (Kofler mfl., 2013).');
+    else legg('Variasjon i lesetempo', v, 'typisk', 'Jevnt lesetempo innenfor hver vanskegrad.');
+  }
+
+  // 7. Avbrudd: blikk utenfor teksten og lange stopp
+  let ute = 0, lange = 0;
+  an.sider.forEach(s => s.fiks.forEach(f => { const d = f.e - f.s; if (!f.o) ute += d; else if (d >= 1000) lange++; }));
+  const uteAndel = ute / totalTid + an.kval.tapt;
+  if (!blikkOk) legg('Avbrudd i lesingen', '–', 'usikker', USIKKER);
+  else {
+    const v = `${tall(uteAndel * 100)} % av tiden utenfor teksten · ${lange} stopp over 1 s`;
+    if (uteAndel > 0.12 || lange >= 4) legg('Avbrudd i lesingen', v, 'avvik', 'Blikket var ofte utenfor teksten eller ble stående lenge på samme sted. Lange fiksasjoner og blikk som «faller ut» av teksten forbindes med tankevandring under lesing (Reichle mfl., 2010).');
+    else legg('Avbrudd i lesingen', v, 'typisk', 'Blikket holdt seg på teksten, uten påfallende lange stopp.');
+  }
+
+  const vurdert = ind.filter(i => ['avvik', 'typisk', 'merk'].includes(i.vurdering));
+  const avvik = ind.filter(i => i.vurdering === 'avvik');
+  const grad = avvik.length >= 3 ? 'hoy' : avvik.length === 2 ? 'moderat' : 'lav';
+  const navn = avvik.map(i => i.navn.toLowerCase());
+  const liste = navn.length > 1 ? navn.slice(0, -1).join(', ') + ' og ' + navn[navn.length - 1] : navn[0];
+  const n = k => TALLORD[k] ?? String(k);
+  const oppsummering = avvik.length
+    ? `${stor(n(avvik.length))} av ${n(vurdert.length)} vurderte indikatorer viser trekk som i forskning er knyttet til uoppmerksom lesing ved ADHD: ${liste}.`
+    : `Ingen av de ${n(vurdert.length)} vurderte indikatorene viser trekk som i forskning er knyttet til uoppmerksom lesing ved ADHD.`;
+  const kvalitetTekst = {
+    god: 'Datakvaliteten er god.',
+    brukbar: 'Datakvaliteten er brukbar: linjenivå er pålitelig, enkeltord er omtrentlige.',
+    svak: 'Datakvaliteten er svak, så indikatorene som bygger på blikkposisjon er ikke vurdert. Lesehastighet og leseforståelse er likevel gyldige.',
+    ukjent: 'Datakvaliteten er ikke målt.'
+  }[kvalitet] + (kal ? ` Kalibreringsavvik ${kal.snitt} px (vertikalt ${tall(kal.vertikal / lh, 1)} linjeavstand), sporingstap ${tall(an.kval.tapt * 100, 1)} %.` : '');
+  return { indikatorer: ind, oppsummering, grad, gradTekst: { hoy: 'Høy', moderat: 'Moderat', lav: 'Lav' }[grad], kvalitet, kvalitetTekst, antallAvvik: avvik.length, antallVurdert: vurdert.length };
+}
+
+// Ett bilde med alle sidene og alle blikksporene, pluss tidslinje for vanskegrad
+function tegnOversikt(okt, an, B = 1200) {
+  const { W, H, lh } = okt.oppsett;
+  const sk = B / W, hode = 34, mellom = 16, bunn = 104;
+  const deler = okt.sider.map((side, p) => {
+    const y0 = Math.max(0, side.linjer[0] - lh * 1.6);
+    const y1 = Math.min(H, side.linjer[side.linjer.length - 1] + lh * 1.6);
+    return { side, p, y0, h: Math.round((y1 - y0) * sk) };
+  });
+  const c = document.createElement('canvas');
+  c.width = B;
+  c.height = deler.reduce((a, d) => a + hode + d.h + mellom, 0) + bunn;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  const [r, g, b] = BLAA;
+  let y = 0;
+  for (const d of deler) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#2F4A3A'; ctx.font = '600 16px Karla, Arial, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    const a = an.sider[d.p];
+    const nReg = a.fiks.filter(f => f.reg).length;
+    ctx.fillText(`Side ${d.p + 1} av ${okt.sider.length}   ·   ${tidTekst(d.side.slutt - d.side.start)}   ·   ${a.fiks.length} fiksasjoner, ${nReg} regresjoner`, 12, y + hode / 2);
+    y += hode;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, y, B, d.h); ctx.clip();
+    ctx.fillStyle = '#F6F2E7'; ctx.fillRect(0, y, B, d.h);
+    ctx.setTransform(sk, 0, 0, sk, 0, y - d.y0 * sk);
+    tegnNivaa(ctx, okt, d.side);
+    tegnOrd(ctx, okt, d.side);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = `rgba(${r},${g},${b},.3)`; ctx.lineWidth = 1.5 / sk;
+    ctx.beginPath();
+    for (let i = 0; i < a.ts.length; i++) {
+      if (i && a.ts[i] - a.ts[i - 1] <= 150) ctx.lineTo(a.xs[i], a.ys[i]); else ctx.moveTo(a.xs[i], a.ys[i]);
+    }
+    ctx.stroke();
+    for (const f of a.fiks) {
+      ctx.fillStyle = `rgba(${r},${g},${b},.07)`; ctx.strokeStyle = `rgba(${r},${g},${b},.38)`; ctx.lineWidth = 1.1 / sk;
+      ctx.beginPath(); ctx.arc(f.x, f.y, Math.min(4 + Math.sqrt(f.e - f.s) * 0.85, 40), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(200,48,28,.85)'; ctx.fillStyle = 'rgba(200,48,28,.85)'; ctx.lineWidth = 2.4 / sk;
+    for (const f of a.fiks) {
+      if (!f.reg) continue;
+      ctx.beginPath(); ctx.moveTo(f.fra.x, f.fra.y); ctx.lineTo(f.x, f.y); ctx.stroke();
+      ctx.beginPath(); ctx.arc(f.x, f.y, 3.5 / sk, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    y += d.h + mellom;
+  }
+  // Tidslinje
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#2F4A3A'; ctx.font = '600 15px Karla, Arial, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.fillText('Tidslinje: hvilken vanskegrad blikket var på', 12, y + 10);
+  const x0 = 12, bw = B - 24, by = y + 24, bh = 22, { offs, total } = an;
+  ctx.fillStyle = '#ECE8DC'; ctx.fillRect(x0, by, bw, bh);
+  an.sider.forEach((s, p) => {
+    const start = okt.sider[p].start;
+    for (const f of s.fiks) {
+      if (!f.o) continue;
+      ctx.fillStyle = NIVAA[okt.tekst[f.o.s].nivaa].farge;
+      const a0 = x0 + (offs[p] + f.s - start) / total * bw, a1 = x0 + (offs[p] + f.e - start) / total * bw;
+      ctx.fillRect(a0, by, Math.max(1, a1 - a0), bh);
+    }
+  });
+  ctx.fillStyle = '#fff';
+  for (let p = 1; p < offs.length; p++) ctx.fillRect(x0 + offs[p] / total * bw - 1, by, 2, bh);
+  ctx.font = '13px Karla, Arial, sans-serif';
+  let lx = x0;
+  const forklar = [...Object.keys(NIVAA).filter(k => okt.tekst.some(s => s.nivaa === k)).map(k => [NIVAA[k].farge, NIVAA[k].navn]),
+    [`rgb(${r},${g},${b})`, 'Blikk og fiksasjoner'], ['rgb(200,48,28)', 'Regresjon (blikk tilbake)']];
+  for (const [farge, tekst] of forklar) {
+    ctx.fillStyle = farge; ctx.fillRect(lx, by + bh + 16, 13, 13);
+    ctx.fillStyle = '#4A564E'; ctx.fillText(tekst, lx + 19, by + bh + 23);
+    lx += 19 + ctx.measureText(tekst).width + 22;
+  }
+  return c;
+}
+
+function rapportInnhold(okt, an, t, bildeUrl) {
+  const d = new Date(okt.dato);
+  const total = okt.sider.reduce((a, s) => a + s.slutt - s.start, 0);
+  const meta = [okt.id || 'Uten navn', isNaN(d) ? '' : d.toLocaleString('nb-NO', { dateStyle: 'long', timeStyle: 'short' }),
+    `lesetid ${tidTekst(total)}`, `${okt.sider.length} sider`].filter(Boolean).join(' · ');
+  const VURD = { avvik: ['Forenlig med ADHD-mønster', 'avvik'], typisk: ['Typisk', 'typisk'], merk: ['Merk', 'merk'], usikker: ['Usikker', 'usikker'], 'ikke vurdert': ['Ikke vurdert', 'usikker'] };
+  const ind = t.indikatorer.map(i => {
+    const [tekst, kl] = VURD[i.vurdering];
+    return `<tr><td><b>${esc(i.navn)}</b></td><td>${esc(i.verdi)}</td><td><span class="vurd ${kl}">${esc(tekst)}</span></td><td class="forkl">${esc(i.tekst)}</td></tr>`;
+  }).join('');
+  const pst = (a, b) => b ? tall(100 * a / b) + ' %' : '–';
+  const svar = i => { const s = okt.svar?.find(x => x.seg === i); return s ? (s.valgt == null ? 'Ikke svart' : s.riktig ? 'Riktig' : 'Feil') : '–'; };
+  const rader = an.rader.map(r => `<tr><td>${r.i + 1}</td><td>${esc(NIVAA[r.nivaa].navn)}</td><td>${r.ord}</td><td>${tall(r.dwell / 1000, 1)} s</td><td>${r.ord ? tall(r.dwell / r.ord) + ' ms' : '–'}</td><td>${r.nFiks ? tall(r.dwell / r.nFiks) + ' ms' : '–'}</td><td>${pst(r.reg, r.nFiks)}</td><td>${pst(r.gjenTid, r.dwell)}</td><td>${r.ord3}</td><td>${svar(r.i)}</td></tr>`).join('');
+  return `
+    <h2>Rapport: lesetest med blikksporing${okt.simulert ? ' (simulerte data)' : ''}</h2>
+    <p class="dempet">${esc(meta)}</p>
+    <div class="rapport-samlet ${t.grad}">
+      <div class="rapport-grad"><span>Likhet med ADHD-mønster</span><b>${t.gradTekst}</b></div>
+      <p>${esc(t.oppsummering)}</p>
+      <p class="liten dempet">${esc(t.kvalitetTekst)}</p>
+    </div>
+    <h3>Indikatorer</h3>
+    <div class="tabell-ramme"><table>
+      <thead><tr><th>Indikator</th><th>Resultat</th><th>Vurdering</th><th>Forklaring</th></tr></thead>
+      <tbody>${ind}</tbody>
+    </table></div>
+    <h3>Blikkspor – alle sider</h3>
+    <p class="liten dempet">Blå linje er blikket, sirklene er fiksasjoner (større sirkel = lengre stopp), røde linjer er regresjoner (blikk tilbake i teksten). Bakgrunnsfargen viser vanskegraden.</p>
+    <img class="rapport-bilde" src="${bildeUrl}" alt="Alle blikksporene over teksten">
+    <h3>Per avsnitt</h3>
+    <div class="tabell-ramme"><table>
+      <thead><tr><th>Avsnitt</th><th>Nivå</th><th>Ord</th><th>Lesetid</th><th>Tid per ord</th><th>Snitt fiksasjon</th><th>Regresjoner</th><th>Gjenlesing</th><th>Ord lest 3+</th><th>Spørsmål</th></tr></thead>
+      <tbody>${rader}</tbody>
+    </table></div>
+    <p class="liten dempet rapport-metode">
+      <b>Metode.</b> Blikket er målt med webkamera (MediaPipe) og egen kalibrering, linjekorrigert med «chain»-metoden (Carr mfl., 2022). Teksten veksler mellom lett, middels og vanskelig. De lette avsnittene i starten, midten og slutten gjør det mulig å se endring over tid ved samme vanskegrad. Vurderingen bygger på lesemønstre som er beskrevet i forskning. Grenseverdiene er satt ut fra litteraturen og er ikke normert for denne testen.<br><br>
+      <b>Kilder.</b> Brysbaert (2019), J. Memory and Language 109 · Carr mfl. (2022), Behavior Research Methods · Franklin mfl. (2014), J. Attention Disorders · Kahmann mfl. (2022), Psychological Research 86 · Kofler mfl. (2013), Clinical Psychology Review 33 · Reichle, Reineberg & Schooler (2010), Psychological Science 21 · Steindorf & Rummel (2020), Behavior Research Methods 52 · Stern mfl. (2024), J. Attention Disorders 28 · Yeari mfl. (2019), J. Clinical and Experimental Neuropsychology 41.
+    </p>`;
+}
+
+let rapportCache = null;
+function visRapport(okt, an) {
+  const t = tolk(okt, an);
+  const url = tegnOversikt(okt, an).toDataURL('image/jpeg', 0.85);
+  rapportCache = { okt, html: rapportInnhold(okt, an, t, url) };
+  $('#rapport-innhold').innerHTML = rapportCache.html;
+}
+$('#knapp-skriv').onclick = () => window.print();
+$('#knapp-rapport').onclick = () => {
+  if (!rapportCache) return;
+  const { okt, html } = rapportCache;
+  const doc = `<!DOCTYPE html><html lang="no"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Lesetest – rapport${okt.id ? ' – ' + esc(okt.id) : ''}</title>
+<style>body{font-family:Georgia,serif;background:#F6F2E7;color:#26312B;margin:0;padding:24px;line-height:1.6}h2,h3{font-family:Arial,sans-serif;color:#2F4A3A;font-weight:500}.rapport{max-width:1100px;margin:0 auto}@media print{body{background:#fff;padding:0}.rapport{box-shadow:none}}
+${$('#rapport-stil').textContent}</style></head><body><div class="rapport">${html}</div></body></html>`;
+  lastNed(new Blob([doc], { type: 'text/html' }), filnavn(okt, 'html').replace('lesetest_', 'lesetest-rapport_'));
+};
+
+// Data som sendes: hele opptaket + rapporten (tekst og bilde), så alt ligger i én fil hos behandleren
+function lagRapport(okt) {
+  const an = analyser(okt, true), t = tolk(okt, an);
+  return {
+    laget: new Date().toISOString(),
+    likhet: t.gradTekst, oppsummering: t.oppsummering, datakvalitet: t.kvalitetTekst,
+    indikatorer: t.indikatorer,
+    bilde: tegnOversikt(okt, an, 1000).toDataURL('image/jpeg', 0.75)
+  };
+}
+async function sendTilBehandler(o, kode) {
+  const data = Object.assign({}, o, { rapport: lagRapport(o) });
+  const navn = `${o.simulert ? 'EKSEMPEL – ' : ''}${o.id || 'Uten navn'} – lesetest (blikksporing)`;
+  const pakk = async d => ({ type: 'klient', blob: await krypterTilBehandler({ navn, filnavn: filnavn(o, 'json'), data: d }, NETT.nokkel) });
+  try { return (await api('send', await pakk(data), kode)).tid; }
+  catch (e) {
+    if (e.status === 403) throw e;
+    // Prøv uten bildet hvis serveren avviser størrelsen – rapportbildet kan lages på nytt fra dataene
+    delete data.rapport.bilde;
+    return (await api('send', await pakk(data), kode)).tid;
+  }
+}
+function settSendeStatus(tekst, klasse, visKontroller) {
+  const boks = $('#send-boks');
+  boks.hidden = false;
+  boks.classList.remove('ok', 'feil-b');
+  if (klasse) boks.classList.add(klasse);
+  $('#send-tekst').textContent = tekst;
+  $('#send-kontroller').hidden = !visKontroller;
+  $('#send-kode').hidden = !NETT.kodeKreves;
+}
+let sendtOkter = new WeakSet();
+async function sendNa(o, kode) {
+  settSendeStatus('Sender resultatet kryptert til behandleren …', '', false);
+  try {
+    const tid = await sendTilBehandler(o, kode);
+    sendtOkter.add(o);
+    if (!o.simulert) ulagret = false;
+    settSendeStatus(`Resultatet er sendt kryptert til behandleren${tid ? ' (' + tid + ')' : ''}. ✓`, 'ok', false);
+  } catch (e) {
+    settSendeStatus(e.status === 403
+      ? 'Koden er ikke riktig. Skriv inn koden fra behandleren og prøv igjen.'
+      : `Resultatet ble ikke sendt: ${e.message} Prøv igjen, eller last ned data og send filen på annen måte.`, 'feil-b', true);
+  }
+}
+function oppdaterSendeboks(o, ny) {
+  if (sendtOkter.has(o)) return;
+  if (!NETT.tilgjengelig || fraFil.has(o)) { $('#send-boks').hidden = true; return; }
+  if (ny && sendeKode !== null) { sendNa(o, sendeKode); return; }
+  settSendeStatus(o.simulert
+    ? 'Du kan sende eksempelet til behandlersiden for å teste innsendingen.'
+    : 'Resultatet er ikke sendt til behandleren ennå.', '', true);
+}
+$('#knapp-send').onclick = () => {
+  const o = avspiller.okt;
+  const kode = NETT.kodeKreves ? $('#send-kode').value.trim() : '';
+  if (NETT.kodeKreves && !kode) { $('#send-kode').focus(); return; }
+  sendNa(o, kode);
+};
 
 /* ============================================================
    LAGRE, ÅPNE, VIDEO
@@ -1551,13 +2062,13 @@ $('#knapp-video').onclick = async () => {
   lastNed(new Blob(biter, { type: 'video/webm' }), filnavn(avspiller.okt, 'webm'));
 };
 
-$('#knapp-apne').onclick = () => $('#fil').click();
-$('#fil').onchange = async e => {
-  const fil = e.target.files[0];
-  if (!fil) return;
+const fraFil = new WeakSet();
+async function apneFil(fil) {
   const feil = $('#start-feil');
   try {
-    const d = JSON.parse(await fil.text());
+    let d = JSON.parse(await fil.text());
+    // Filer lastet ned fra behandlersiden kan være pakket inn som { navn, filnavn, data }
+    if (d && d.data && !d.sider) d = d.data;
     if (!Array.isArray(d.sider) || !Array.isArray(d.prover) || !Array.isArray(d.tekst) || !d.oppsett || !d.sider.length) throw new Error('format');
     for (const s of d.tekst) if (!NIVAA[s.nivaa] || !Array.isArray(s.setninger)) throw new Error('nivå');
     for (const s of d.sider) {
@@ -1565,13 +2076,21 @@ $('#fil').onchange = async e => {
       s.drift = s.drift || { dx: 0, dy: 0 };
     }
     feil.hidden = true;
-    visResultat(d);
+    fraFil.add(d);
+    visResultat(d, { rapport: true });
   } catch (err) {
     feil.textContent = 'Filen kunne ikke leses som et opptak fra lesetesten.';
     feil.hidden = false;
   }
-  e.target.value = '';
-};
+}
+$('#knapp-apne').onclick = () => $('#fil').click();
+$('#fil').onchange = e => { if (e.target.files[0]) apneFil(e.target.files[0]); e.target.value = ''; };
+addEventListener('dragover', e => { if (tilstand === 'start') e.preventDefault(); });
+addEventListener('drop', e => {
+  if (tilstand !== 'start') return;
+  e.preventDefault();
+  if (e.dataTransfer.files[0]) apneFil(e.dataTransfer.files[0]);
+});
 
 /* ============================================================
    EKSEMPEL MED SIMULERTE DATA
@@ -1644,7 +2163,7 @@ async function simuler() {
     svar: SPORSMAL.map((q, i) => { const valgt = i === 4 ? (q.riktig + 1) % q.alt.length : q.riktig; return { seg: q.seg, valgt, riktig: valgt === q.riktig }; })
   };
 }
-$('#knapp-demo').onclick = async () => visResultat(await simuler());
+$('#knapp-demo').onclick = async () => visResultat(await simuler(), { rapport: true });
 </script>
 
 </body>
